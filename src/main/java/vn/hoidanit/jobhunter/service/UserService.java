@@ -34,6 +34,20 @@ public class UserService {
         return this.userRepository.save(user);
     }
 
+    public User handleUpdateUser(User reqUser) {
+        User currentUser = this.fetchUserById(reqUser.getId());
+
+        if (currentUser != null) {
+            currentUser.setEmail(reqUser.getEmail());
+            currentUser.setName(reqUser.getName());
+            currentUser.setPassword(reqUser.getPassword());
+
+            currentUser = this.userRepository.save(currentUser);
+        }
+
+        return currentUser;
+    }
+
     public void handleDeleteUser(long id) {
         this.userRepository.deleteById(id);
     }
