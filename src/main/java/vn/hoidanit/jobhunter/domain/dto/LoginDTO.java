@@ -1,7 +1,12 @@
 package vn.hoidanit.jobhunter.domain.dto;
 
+import jakarta.validation.constraints.NotBlank;
+
 public class LoginDTO {
+    @NotBlank(message = "Không được để trống username")
     private String username;
+
+    @NotBlank(message = "Không được để trống password")
     private String password;
 
     public String getUsername() {

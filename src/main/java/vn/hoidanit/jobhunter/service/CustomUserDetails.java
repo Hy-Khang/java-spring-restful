@@ -10,17 +10,20 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Component;
 
 @Component("userDetailsService")
-public class CustomUserDetail implements UserDetailsService {
+public class CustomUserDetails implements UserDetailsService {
 
     private final UserService userService;
 
-    public CustomUserDetail(UserService userService) {
+    public CustomUserDetails(UserService userService) {
         this.userService = userService;
     }
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
         vn.hoidanit.jobhunter.domain.User user = this.userService.handleGetUserByUsername(username);
+        if (user == null) {
+            throw new UsernameNotFoundException("Username/password không hợp lệ");
+        }
 
         return new User(
                 user.getEmail(),
