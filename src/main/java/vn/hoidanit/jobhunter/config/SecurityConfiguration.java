@@ -33,10 +33,11 @@ public class SecurityConfiguration {
 
                 .oauth2ResourceServer((oauth2) -> oauth2.jwt(Customizer.withDefaults())// BearerTokenAuthenticationFilter
                         .authenticationEntryPoint(customAuthenticationEntryPoint))
-                .exceptionHandling(
-                        exceptions -> exceptions
-                                .authenticationEntryPoint(new BearerTokenAuthenticationEntryPoint()) // Handle 401
-                                .accessDeniedHandler(new BearerTokenAccessDeniedHandler())) // Handle 403
+                // .exceptionHandling(
+                // exceptions -> exceptions
+                // .authenticationEntryPoint(new BearerTokenAuthenticationEntryPoint()) //
+                // Handle 401
+                // .accessDeniedHandler(new BearerTokenAccessDeniedHandler())) // Handle 403
 
                 .formLogin(form -> form.disable())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
