@@ -8,41 +8,41 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.oauth2.server.resource.web.BearerTokenAuthenticationEntryPoint;
-import org.springframework.security.oauth2.server.resource.web.access.BearerTokenAccessDeniedHandler;
 import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
 @EnableMethodSecurity(securedEnabled = true)
 public class SecurityConfiguration {
 
-    @Bean
-    public PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder();
-    }
+        @Bean
+        public PasswordEncoder passwordEncoder() {
+                return new BCryptPasswordEncoder();
+        }
 
-    @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http,
-            CustomAuthenticationEntryPoint customAuthenticationEntryPoint) throws Exception {
-        http
-                .csrf(c -> c.disable())
-                .authorizeHttpRequests(
-                        authz -> authz
-                                .requestMatchers("/", "/login").permitAll()
-                                .anyRequest().authenticated())
+        @Bean
+        public SecurityFilterChain filterChain(HttpSecurity http,
+                        CustomAuthenticationEntryPoint customAuthenticationEntryPoint) throws Exception {
+                http
+                                .csrf(c -> c.disable())
+                                .cors(Customizer.withDefaults())
+                                .authorizeHttpRequests(
+                                                authz -> authz
+                                                                .requestMatchers("/", "/login").permitAll()
+                                                                .anyRequest().authenticated())
 
-                .oauth2ResourceServer((oauth2) -> oauth2.jwt(Customizer.withDefaults())// BearerTokenAuthenticationFilter
-                        .authenticationEntryPoint(customAuthenticationEntryPoint))
-                // .exceptionHandling(
-                // exceptions -> exceptions
-                // .authenticationEntryPoint(new BearerTokenAuthenticationEntryPoint()) //
-                // Handle 401
-                // .accessDeniedHandler(new BearerTokenAccessDeniedHandler())) // Handle 403
+                                .oauth2ResourceServer((oauth2) -> oauth2.jwt(Customizer.withDefaults())// BearerTokenAuthenticationFilter
+                                                .authenticationEntryPoint(customAuthenticationEntryPoint))
+                                // .exceptionHandling(
+                                // exceptions -> exceptions
+                                // .authenticationEntryPoint(new BearerTokenAuthenticationEntryPoint()) //
+                                // Handle 401
+                                // .accessDeniedHandler(new BearerTokenAccessDeniedHandler())) // Handle 403
 
-                .formLogin(form -> form.disable())
-                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
+                                .formLogin(form -> form.disable())
+                                .sessionManagement(session -> session
+                                                .sessionCreationPolicy(SessionCreationPolicy.STATELESS));
 
-        return http.build();
-    }
+                return http.build();
+        }
 
 }
