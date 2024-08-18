@@ -3,9 +3,13 @@ package vn.hoidanit.jobhunter.service;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import vn.hoidanit.jobhunter.domain.User;
+import vn.hoidanit.jobhunter.domain.dto.Meta;
+import vn.hoidanit.jobhunter.domain.dto.ResultPaginationDTO;
 import vn.hoidanit.jobhunter.repository.UserRepository;
 
 @Service
@@ -16,8 +20,26 @@ public class UserService {
         this.userRepository = userRepository;
     }
 
-    public List<User> fetchAllUsers() {
-        return this.userRepository.findAll();
+    // public List<User> fetchAllUsers(Pageable pageable) {
+    // Page<User> pageUser = this.userRepository.findAll(pageable);
+    // return pageUser.getContent();
+    // }
+
+    public ResultPaginationDTO fetchAllUsers(Pageable pageable) {
+        Page<User> pageUser = this.userRepository.findAll(pageable);
+        ResultPaginationDTO rs = new ResultPaginationDTO();
+        Meta meta = new Meta();
+
+        meta.setPage(pageUser.getNumber() + 1);
+        meta.setPageSize(pageUser.getSize());
+
+        meta.setPages(pageUser.getTotalPages());
+        meta.setTotal(pageUser.getTotalElements());
+
+        rs.setMetal(meta);
+        rs.setResult(pageUser.getContent());
+
+        return rs;
     }
 
     public User fetchUserById(long id) {
