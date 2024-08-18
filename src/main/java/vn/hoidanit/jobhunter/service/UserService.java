@@ -26,19 +26,18 @@ public class UserService {
     // return pageUser.getContent();
     // }
 
-    public ResultPaginationDTO fetchAllUsers(Specification<User> pageable) {
-        List<User> pageUser = this.userRepository.findAll(pageable);
+    public ResultPaginationDTO fetchAllUsers(Specification<User> spec, Pageable pageable) {
+        Page<User> pageUser = this.userRepository.findAll(spec, pageable);
         ResultPaginationDTO rs = new ResultPaginationDTO();
         Meta meta = new Meta();
 
-        // meta.setPage(pageUser.getNumber() + 1);
-        // meta.setPageSize(pageUser.getSize());
-
-        // meta.setPages(pageUser.getTotalPages());
-        // meta.setTotal(pageUser.getTotalElements());
+        meta.setPage(pageUser.getNumber() + 1);
+        meta.setPageSize(pageUser.getSize());
+        meta.setPages(pageUser.getTotalPages());
+        meta.setTotal(pageUser.getTotalElements());
 
         rs.setMeta(meta);
-        rs.setResult(pageUser);
+        rs.setResult(pageUser.getContent());
 
         return rs;
     }

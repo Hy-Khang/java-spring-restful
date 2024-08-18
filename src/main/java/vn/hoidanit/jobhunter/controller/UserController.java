@@ -39,19 +39,10 @@ public class UserController {
     @GetMapping("/users")
     public ResponseEntity<ResultPaginationDTO> getAllUser(
             @Filter Specification<User> spec,
-            @RequestParam("current") Optional<String> currentOptional,
-            @RequestParam("pageSize") Optional<String> pageSizeOptional) {
-        String sCurrent = currentOptional.isPresent() ? currentOptional.get() : "";
-        String sPageSize = pageSizeOptional.isPresent() ? pageSizeOptional.get() : "";
+            Pageable pageable) {
 
-        // int current = Integer.parseInt(sCurrent);
-        // int pageSize = Integer.parseInt(sPageSize);
-        // Pageable pageable = PageRequest.of(current - 1, pageSize);
-
-        // List<User> users = this.userService.fetchAllUsers(pageable);
-        // return ResponseEntity.ok(users);
-
-        return ResponseEntity.ok(this.userService.fetchAllUsers(spec));
+        ResultPaginationDTO users = this.userService.fetchAllUsers(spec, pageable);
+        return ResponseEntity.ok(users);
     }
 
     @GetMapping("/users/{id}")
