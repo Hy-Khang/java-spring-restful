@@ -34,7 +34,7 @@ public class CompanyService {
         meta.setPages(pageCompany.getTotalPages());
         meta.setTotal(pageCompany.getTotalElements());
 
-        rs.setMetal(meta);
+        rs.setMeta(meta);
         rs.setResult(pageCompany.getContent());
 
         return rs;

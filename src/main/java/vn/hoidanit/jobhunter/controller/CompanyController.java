@@ -36,6 +36,7 @@ public class CompanyController {
             @RequestParam("pageSize") Optional<String> pageSizeOptional) {
         String sCurrent = currentOptional.isPresent() ? currentOptional.get() : "";
         String sPageSize = pageSizeOptional.isPresent() ? pageSizeOptional.get() : "";
+
         if (currentOptional.isPresent() && pageSizeOptional.isPresent()) {
             int current = Integer.parseInt(sCurrent);
             int pageSize = Integer.parseInt(sPageSize);

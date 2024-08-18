@@ -6,6 +6,6 @@ import lombok.Setter;
 @Getter
 @Setter
 public class ResultPaginationDTO {
-    private Meta metal;
+    private Meta meta;
     private Object result;
 }

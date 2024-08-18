@@ -5,6 +5,8 @@ import java.util.Optional;
 
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -15,6 +17,8 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+
+import com.turkraft.springfilter.boot.Filter;
 
 import vn.hoidanit.jobhunter.domain.User;
 import vn.hoidanit.jobhunter.domain.dto.ResultPaginationDTO;
@@ -34,19 +38,20 @@ public class UserController {
 
     @GetMapping("/users")
     public ResponseEntity<ResultPaginationDTO> getAllUser(
+            @Filter Specification<User> spec,
             @RequestParam("current") Optional<String> currentOptional,
             @RequestParam("pageSize") Optional<String> pageSizeOptional) {
         String sCurrent = currentOptional.isPresent() ? currentOptional.get() : "";
         String sPageSize = pageSizeOptional.isPresent() ? pageSizeOptional.get() : "";
 
-        int current = Integer.parseInt(sCurrent);
-        int pageSize = Integer.parseInt(sPageSize);
-        Pageable pageable = PageRequest.of(current - 1, pageSize);
+        // int current = Integer.parseInt(sCurrent);
+        // int pageSize = Integer.parseInt(sPageSize);
+        // Pageable pageable = PageRequest.of(current - 1, pageSize);
 
         // List<User> users = this.userService.fetchAllUsers(pageable);
         // return ResponseEntity.ok(users);
 
-        return ResponseEntity.ok(this.userService.fetchAllUsers(pageable));
+        return ResponseEntity.ok(this.userService.fetchAllUsers(spec));
     }
 
     @GetMapping("/users/{id}")
@@ -61,7 +66,7 @@ public class UserController {
         user.setPassword(hashPassword);
 
         User newUser = this.userService.handleCreateUser(user);
-        return ResponseEntity.ok(newUser);
+        return ResponseEntity.status(HttpStatus.CREATED).body(newUser);
     }
 
     @PutMapping("/users")

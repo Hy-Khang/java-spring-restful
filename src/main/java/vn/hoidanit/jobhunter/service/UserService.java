@@ -5,6 +5,7 @@ import java.util.Optional;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 import vn.hoidanit.jobhunter.domain.User;
@@ -25,19 +26,19 @@ public class UserService {
     // return pageUser.getContent();
     // }
 
-    public ResultPaginationDTO fetchAllUsers(Pageable pageable) {
-        Page<User> pageUser = this.userRepository.findAll(pageable);
+    public ResultPaginationDTO fetchAllUsers(Specification<User> pageable) {
+        List<User> pageUser = this.userRepository.findAll(pageable);
         ResultPaginationDTO rs = new ResultPaginationDTO();
         Meta meta = new Meta();
 
-        meta.setPage(pageUser.getNumber() + 1);
-        meta.setPageSize(pageUser.getSize());
+        // meta.setPage(pageUser.getNumber() + 1);
+        // meta.setPageSize(pageUser.getSize());
 
-        meta.setPages(pageUser.getTotalPages());
-        meta.setTotal(pageUser.getTotalElements());
+        // meta.setPages(pageUser.getTotalPages());
+        // meta.setTotal(pageUser.getTotalElements());
 
-        rs.setMetal(meta);
-        rs.setResult(pageUser.getContent());
+        rs.setMeta(meta);
+        rs.setResult(pageUser);
 
         return rs;
     }
