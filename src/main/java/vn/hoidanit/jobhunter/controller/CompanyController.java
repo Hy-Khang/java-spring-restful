@@ -46,9 +46,9 @@ public class CompanyController {
     @PutMapping("/companies")
     public ResponseEntity<Company> updateCompany(@Valid @RequestBody Company reqCompany) {
         Company updatedCompany = this.companyService.handleUpdateCompany(reqCompany);
-        if (updatedCompany == null) {
-            return ResponseEntity.badRequest().body(updatedCompany);
-        }
+        // if (updatedCompany == null) {
+        // return ResponseEntity.badRequest().body(updatedCompany);
+        // }
         return ResponseEntity.ok(updatedCompany);
     }
 
