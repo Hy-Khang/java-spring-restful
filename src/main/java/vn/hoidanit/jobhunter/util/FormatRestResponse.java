@@ -40,9 +40,10 @@ public class FormatRestResponse implements ResponseBodyAdvice<Object> {
 
         if (status >= 400) {
             // case error
-            // res.setError("CALL API FAILED");
-            // res.setMessage(body);
-            return body;
+            res.setError(res.getError());
+            res.setMessage("CALL API FAILED");
+            res.setData(body);
+            // return body;
 
         } else {
             // case success

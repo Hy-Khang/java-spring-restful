@@ -1,8 +1,14 @@
 package vn.hoidanit.jobhunter.controller;
 
+import java.util.List;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -19,12 +25,37 @@ public class CompanyController {
         this.companyService = companyService;
     }
 
+    @GetMapping("/companies")
+    public ResponseEntity<List<Company>> fetchAllCompanies() {
+        List<Company> companies = this.companyService.fetchAllCompanies();
+        return ResponseEntity.ok(companies);
+    }
+
+    @GetMapping("/companies/{id}")
+    public ResponseEntity<Company> fetchCompanyById(@PathVariable("id") long id) {
+        Company company = this.companyService.fetchCompanyById(id);
+        return ResponseEntity.ok(company);
+    }
+
     @PostMapping("/companies")
     public ResponseEntity<Company> createCompany(@Valid @RequestBody Company reqCompany) {
-
         Company newCompany = this.companyService.handleCreateCompany(reqCompany);
-
         return ResponseEntity.status(HttpStatus.CREATED).body(newCompany);
+    }
+
+    @PutMapping("/companies")
+    public ResponseEntity<Company> updateCompany(@Valid @RequestBody Company reqCompany) {
+        Company updatedCompany = this.companyService.handleUpdateCompany(reqCompany);
+        if (updatedCompany == null) {
+            return ResponseEntity.badRequest().body(updatedCompany);
+        }
+        return ResponseEntity.ok(updatedCompany);
+    }
+
+    @DeleteMapping("/companies/{id}")
+    public ResponseEntity<Void> deleteCompany(@PathVariable("id") long id) {
+        this.companyService.handleDeleteCompany(id);
+        return ResponseEntity.ok(null);
     }
 
 }

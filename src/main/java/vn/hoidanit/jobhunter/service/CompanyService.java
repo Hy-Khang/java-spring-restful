@@ -1,5 +1,8 @@
 package vn.hoidanit.jobhunter.service;
 
+import java.util.List;
+import java.util.Optional;
+
 import org.springframework.stereotype.Service;
 
 import vn.hoidanit.jobhunter.domain.Company;
@@ -13,8 +16,45 @@ public class CompanyService {
         this.companyRepository = companyRepository;
     }
 
+    public List<Company> fetchAllCompanies() {
+        return this.companyRepository.findAll();
+    }
+
+    public Company fetchCompanyById(long id) {
+        Optional<Company> optionalCompany = this.companyRepository.findById(id);
+        if (optionalCompany.isPresent()) {
+            Company company = optionalCompany.get();
+            return company;
+        }
+        return null;
+    }
+
     public Company handleCreateCompany(Company company) {
         return this.companyRepository.save(company);
+    }
+
+    public Company handleUpdateCompany(Company company) {
+        Optional<Company> optionalCompany = this.companyRepository.findById(company.getId());
+        if (optionalCompany.isPresent()) {
+            Company currentCompany = optionalCompany.get();
+
+            currentCompany.setName(company.getName());
+            currentCompany.setDescription(company.getDescription());
+            currentCompany.setAddress(company.getAddress());
+            currentCompany.setLogo(company.getLogo());
+
+            return this.companyRepository.save(currentCompany);
+        }
+        return null;
+    }
+
+    public void handleDeleteCompany(long id) {
+        Optional<Company> optionalCompany = this.companyRepository.findById(id);
+        if (optionalCompany.isPresent()) {
+            Company company = optionalCompany.get();
+            this.companyRepository.delete(company);
+        }
+
     }
 
 }
