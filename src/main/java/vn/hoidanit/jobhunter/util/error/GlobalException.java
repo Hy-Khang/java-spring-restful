@@ -3,6 +3,7 @@ package vn.hoidanit.jobhunter.util.error;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import org.springframework.dao.InvalidDataAccessApiUsageException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -12,6 +13,7 @@ import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import vn.hoidanit.jobhunter.domain.RestResponse;
 
@@ -21,7 +23,7 @@ public class GlobalException {
             UsernameNotFoundException.class,
             BadCredentialsException.class
     })
-    public ResponseEntity<RestResponse<Object>> handleIdException(Exception ex) {
+    public ResponseEntity<RestResponse<Object>> handleLoginException(Exception ex) {
         RestResponse<Object> res = new RestResponse<>();
 
         res.setStatusCode(HttpStatus.BAD_REQUEST.value());
@@ -45,5 +47,39 @@ public class GlobalException {
         res.setMessage(errors.size() > 1 ? errors : errors.get(0));
 
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(res);
+    }
+
+    @ExceptionHandler(value = IdInvalidException.class)
+    public ResponseEntity<RestResponse<Object>> handleIdException(IdInvalidException idInvalidException) {
+        RestResponse<Object> res = new RestResponse<>();
+
+        res.setStatusCode(HttpStatus.BAD_REQUEST.value());
+        res.setError(idInvalidException.getMessage());
+        res.setMessage("Exception occurs ...");
+
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(res);
+    }
+
+    @ExceptionHandler(value = NoResourceFoundException.class)
+    public ResponseEntity<RestResponse<Object>> handleIdException(NoResourceFoundException noResourceFoundException) {
+        RestResponse<Object> res = new RestResponse<>();
+
+        res.setStatusCode(HttpStatus.NOT_FOUND.value());
+        res.setError(noResourceFoundException.getMessage());
+        res.setMessage("Exception occurs ...");
+
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(res);
+    }
+
+    @ExceptionHandler(value = InvalidDataAccessApiUsageException.class)
+    public ResponseEntity<RestResponse<Object>> handleIdException(
+            InvalidDataAccessApiUsageException invalidDataAccessApiUsageException) {
+        RestResponse<Object> res = new RestResponse<>();
+
+        res.setStatusCode(HttpStatus.NOT_FOUND.value());
+        res.setError(invalidDataAccessApiUsageException.getMessage());
+        res.setMessage("Exception occurs ...");
+
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(res);
     }
 }

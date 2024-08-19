@@ -9,6 +9,9 @@ import org.springframework.stereotype.Service;
 
 import vn.hoidanit.jobhunter.domain.User;
 import vn.hoidanit.jobhunter.domain.dto.Meta;
+import vn.hoidanit.jobhunter.domain.dto.ResCreateUserDTO;
+import vn.hoidanit.jobhunter.domain.dto.ResFetchUserByIdDTO;
+import vn.hoidanit.jobhunter.domain.dto.ResUpdateUserDTO;
 import vn.hoidanit.jobhunter.domain.dto.ResultPaginationDTO;
 import vn.hoidanit.jobhunter.repository.UserRepository;
 
@@ -53,21 +56,27 @@ public class UserService {
     }
 
     public User handleCreateUser(User user) {
-        return this.userRepository.save(user);
+        boolean existingUser = this.userRepository.existsByEmail(user.getEmail());
+        if (!existingUser) {
+            return this.userRepository.save(user);
+        }
+        return null;
     }
 
     public User handleUpdateUser(User reqUser) {
-        User currentUser = this.fetchUserById(reqUser.getId());
+        User existingUser = this.fetchUserById(reqUser.getId());
 
-        if (currentUser != null) {
-            currentUser.setEmail(reqUser.getEmail());
-            currentUser.setName(reqUser.getName());
-            currentUser.setPassword(reqUser.getPassword());
+        if (existingUser != null) {
+            existingUser.setEmail(reqUser.getEmail());
+            existingUser.setName(reqUser.getName());
+            existingUser.setAge(reqUser.getAge());
+            existingUser.setGender(reqUser.getGender());
+            existingUser.setAddress(reqUser.getAddress());
 
-            currentUser = this.userRepository.save(currentUser);
+            existingUser = this.userRepository.save(existingUser);
         }
 
-        return currentUser;
+        return existingUser;
     }
 
     public void handleDeleteUser(long id) {
@@ -76,6 +85,53 @@ public class UserService {
 
     public User handleGetUserByUsername(String username) {
         return this.userRepository.findByEmail(username);
+    }
+
+    public boolean isEmailExisted(String email) {
+        return this.userRepository.existsByEmail(email);
+    }
+
+    public ResCreateUserDTO handleConvertUserToResCreateUserDTO(User user) {
+        ResCreateUserDTO res = new ResCreateUserDTO();
+
+        res.setId(user.getId());
+        res.setEmail(user.getEmail());
+        res.setName(user.getName());
+        res.setAge(user.getAge());
+        res.setGender(user.getGender());
+        res.setAddress(user.getAddress());
+        res.setCreatedAt(user.getCreatedAt());
+
+        return res;
+    }
+
+    public ResUpdateUserDTO handleConvertUserToResUpdateUserDTO(User user) {
+        ResUpdateUserDTO res = new ResUpdateUserDTO();
+
+        res.setId(user.getId());
+        res.setEmail(user.getEmail());
+        res.setName(user.getName());
+        res.setAge(user.getAge());
+        res.setGender(user.getGender());
+        res.setAddress(user.getAddress());
+        res.setUpdatedAt(user.getUpdatedAt());
+
+        return res;
+    }
+
+    public ResFetchUserByIdDTO handleConvertUserToResFetchUserByIdDTO(User user) {
+        ResFetchUserByIdDTO res = new ResFetchUserByIdDTO();
+
+        res.setId(user.getId());
+        res.setEmail(user.getEmail());
+        res.setName(user.getName());
+        res.setAge(user.getAge());
+        res.setGender(user.getGender());
+        res.setAddress(user.getAddress());
+        res.setCreatedAt(user.getCreatedAt());
+        res.setUpdatedAt(user.getUpdatedAt());
+
+        return res;
     }
 
 }

@@ -16,8 +16,12 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.turkraft.springfilter.boot.Filter;
 
+import jakarta.validation.Valid;
 import vn.hoidanit.jobhunter.domain.User;
 import vn.hoidanit.jobhunter.domain.dto.ResultPaginationDTO;
+import vn.hoidanit.jobhunter.domain.dto.ResCreateUserDTO;
+import vn.hoidanit.jobhunter.domain.dto.ResFetchUserByIdDTO;
+import vn.hoidanit.jobhunter.domain.dto.ResUpdateUserDTO;
 import vn.hoidanit.jobhunter.service.UserService;
 import vn.hoidanit.jobhunter.util.annotation.ApiMessage;
 import vn.hoidanit.jobhunter.util.error.IdInvalidException;
@@ -45,34 +49,69 @@ public class UserController {
     }
 
     @GetMapping("/users/{id}")
-    public ResponseEntity<User> getAllUser(@PathVariable("id") long id) {
+    public ResponseEntity<ResFetchUserByIdDTO> getAllUser(@PathVariable("id") long id) throws IdInvalidException {
+        User existingUser = this.userService.fetchUserById(id);
+
+        if (existingUser == null) {
+            throw new IdInvalidException("User có Id " + id + " không tồn tại. Vui lòng nhập id khác!");
+        }
+
         User currentUser = this.userService.fetchUserById(id);
-        return ResponseEntity.ok(currentUser);
+
+        ResFetchUserByIdDTO res = this.userService.handleConvertUserToResFetchUserByIdDTO(currentUser);
+
+        return ResponseEntity.ok(res);
     }
 
     @PostMapping("/users")
-    public ResponseEntity<User> createNewUser(@RequestBody User user) {
+    @ApiMessage("create a user")
+    public ResponseEntity<ResCreateUserDTO> createNewUser(@Valid @RequestBody User user) throws IdInvalidException {
+        boolean existedEmail = this.userService.isEmailExisted(user.getEmail());
+
+        if (existedEmail) {
+            throw new IdInvalidException("Email " + user.getEmail() + " đã tồn tại. Vui lòng nhập email khác!");
+        }
+
         String hashPassword = passwordEncoder.encode(user.getPassword());
         user.setPassword(hashPassword);
-
         User newUser = this.userService.handleCreateUser(user);
-        return ResponseEntity.status(HttpStatus.CREATED).body(newUser);
+
+        ResCreateUserDTO res = this.userService.handleConvertUserToResCreateUserDTO(newUser);
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(res);
     }
 
     @PutMapping("/users")
-    public ResponseEntity<User> updateUser(@RequestBody User user) {
-        User existingUser = this.userService.handleCreateUser(user);
-        return ResponseEntity.ok(existingUser);
+    @ApiMessage("update a user")
+    public ResponseEntity<ResUpdateUserDTO> updateUser(@Valid @RequestBody User user) throws IdInvalidException {
+        User existingUser = this.userService.fetchUserById(user.getId());
+
+        if (existingUser == null) {
+            throw new IdInvalidException("User có Id " + user.getId() + " không tồn tại. Vui lòng nhập id khác!");
+        }
+
+        existingUser = this.userService.handleUpdateUser(user);
+
+        ResUpdateUserDTO res = this.userService.handleConvertUserToResUpdateUserDTO(existingUser);
+
+        return ResponseEntity.ok(res);
     }
 
     @DeleteMapping("/users/{id}")
-    public ResponseEntity<String> deleteUser(@PathVariable("id") long id)
-            throws IdInvalidException {
+    @ApiMessage("delete a user")
+    public ResponseEntity<Void> deleteUser(@PathVariable("id") long id) throws IdInvalidException {
+        User existingUser = this.userService.fetchUserById(id);
+
+        if (existingUser == null) {
+            throw new IdInvalidException("User có Id " + id + " không tồn tại. Vui lòng nhập id khác!");
+        }
+
         if (id >= 1500) {
             throw new IdInvalidException("Id khong lon hon 1500");
         }
+
         this.userService.handleDeleteUser(id);
-        return ResponseEntity.ok("Delete Success");
+        return ResponseEntity.ok(null);
     }
 
 }
