@@ -1,5 +1,7 @@
 package vn.hoidanit.jobhunter.service;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.domain.Page;
@@ -10,7 +12,7 @@ import org.springframework.stereotype.Service;
 import vn.hoidanit.jobhunter.domain.User;
 import vn.hoidanit.jobhunter.domain.dto.Meta;
 import vn.hoidanit.jobhunter.domain.dto.ResCreateUserDTO;
-import vn.hoidanit.jobhunter.domain.dto.ResFetchUserByIdDTO;
+import vn.hoidanit.jobhunter.domain.dto.ResFetchUsersDTO;
 import vn.hoidanit.jobhunter.domain.dto.ResUpdateUserDTO;
 import vn.hoidanit.jobhunter.domain.dto.ResultPaginationDTO;
 import vn.hoidanit.jobhunter.repository.UserRepository;
@@ -40,7 +42,15 @@ public class UserService {
         meta.setTotal(pageUser.getTotalElements());
 
         rs.setMeta(meta);
-        rs.setResult(pageUser.getContent());
+
+        List<User> lUsers = pageUser.getContent();
+        List<ResFetchUsersDTO> convertUsers = new ArrayList<>();
+        for (User user : lUsers) {
+            ResFetchUsersDTO convertUser = this.handleConvertUserToResFetchUsersDTO(user);
+            convertUsers.add(convertUser);
+        }
+
+        rs.setResult(convertUsers);
 
         return rs;
     }
@@ -119,8 +129,8 @@ public class UserService {
         return res;
     }
 
-    public ResFetchUserByIdDTO handleConvertUserToResFetchUserByIdDTO(User user) {
-        ResFetchUserByIdDTO res = new ResFetchUserByIdDTO();
+    public ResFetchUsersDTO handleConvertUserToResFetchUsersDTO(User user) {
+        ResFetchUsersDTO res = new ResFetchUsersDTO();
 
         res.setId(user.getId());
         res.setEmail(user.getEmail());

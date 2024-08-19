@@ -10,7 +10,7 @@ import vn.hoidanit.jobhunter.util.constant.GenderEnum;
 
 @Getter
 @Setter
-public class ResFetchUserByIdDTO {
+public class ResFetchUsersDTO {
     private long id;
     private String email;
     private String name;

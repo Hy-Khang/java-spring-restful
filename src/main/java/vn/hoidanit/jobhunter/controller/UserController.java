@@ -1,5 +1,7 @@
 package vn.hoidanit.jobhunter.controller;
 
+import java.util.List;
+
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
@@ -20,7 +22,7 @@ import jakarta.validation.Valid;
 import vn.hoidanit.jobhunter.domain.User;
 import vn.hoidanit.jobhunter.domain.dto.ResultPaginationDTO;
 import vn.hoidanit.jobhunter.domain.dto.ResCreateUserDTO;
-import vn.hoidanit.jobhunter.domain.dto.ResFetchUserByIdDTO;
+import vn.hoidanit.jobhunter.domain.dto.ResFetchUsersDTO;
 import vn.hoidanit.jobhunter.domain.dto.ResUpdateUserDTO;
 import vn.hoidanit.jobhunter.service.UserService;
 import vn.hoidanit.jobhunter.util.annotation.ApiMessage;
@@ -39,17 +41,19 @@ public class UserController {
     }
 
     @GetMapping("/users")
-    @ApiMessage("fetch all users")
+    @ApiMessage("Fetch all users")
     public ResponseEntity<ResultPaginationDTO> getAllUser(
             @Filter Specification<User> spec,
             Pageable pageable) {
 
         ResultPaginationDTO users = this.userService.fetchAllUsers(spec, pageable);
+
         return ResponseEntity.ok(users);
     }
 
     @GetMapping("/users/{id}")
-    public ResponseEntity<ResFetchUserByIdDTO> getAllUser(@PathVariable("id") long id) throws IdInvalidException {
+    @ApiMessage("Fetch user by id")
+    public ResponseEntity<ResFetchUsersDTO> getAllUser(@PathVariable("id") long id) throws IdInvalidException {
         User existingUser = this.userService.fetchUserById(id);
 
         if (existingUser == null) {
@@ -58,17 +62,17 @@ public class UserController {
 
         User currentUser = this.userService.fetchUserById(id);
 
-        ResFetchUserByIdDTO res = this.userService.handleConvertUserToResFetchUserByIdDTO(currentUser);
+        ResFetchUsersDTO res = this.userService.handleConvertUserToResFetchUsersDTO(currentUser);
 
         return ResponseEntity.ok(res);
     }
 
     @PostMapping("/users")
-    @ApiMessage("create a user")
+    @ApiMessage("Create a new user")
     public ResponseEntity<ResCreateUserDTO> createNewUser(@Valid @RequestBody User user) throws IdInvalidException {
-        boolean existedEmail = this.userService.isEmailExisted(user.getEmail());
+        boolean isEmailExisted = this.userService.isEmailExisted(user.getEmail());
 
-        if (existedEmail) {
+        if (isEmailExisted) {
             throw new IdInvalidException("Email " + user.getEmail() + " đã tồn tại. Vui lòng nhập email khác!");
         }
 
@@ -82,7 +86,7 @@ public class UserController {
     }
 
     @PutMapping("/users")
-    @ApiMessage("update a user")
+    @ApiMessage("Update a user")
     public ResponseEntity<ResUpdateUserDTO> updateUser(@Valid @RequestBody User user) throws IdInvalidException {
         User existingUser = this.userService.fetchUserById(user.getId());
 
@@ -98,7 +102,7 @@ public class UserController {
     }
 
     @DeleteMapping("/users/{id}")
-    @ApiMessage("delete a user")
+    @ApiMessage("Delete a user")
     public ResponseEntity<Void> deleteUser(@PathVariable("id") long id) throws IdInvalidException {
         User existingUser = this.userService.fetchUserById(id);
 
