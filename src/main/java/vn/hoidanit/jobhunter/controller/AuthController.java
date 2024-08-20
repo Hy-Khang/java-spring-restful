@@ -79,7 +79,8 @@ public class AuthController {
                 this.userService.updateUserToken(refresh_token, loginDTO.getUsername());
 
                 // set cookies
-                ResponseCookie responseCookie = ResponseCookie.from("refresh_token", refresh_token)
+                ResponseCookie responseCookie = ResponseCookie
+                                .from("refresh_token", refresh_token)
                                 .httpOnly(true)
                                 .secure(true)
                                 .path("/")
@@ -89,6 +90,34 @@ public class AuthController {
                 return ResponseEntity.ok()
                                 .header(HttpHeaders.SET_COOKIE, responseCookie.toString())
                                 .body(res);
+        }
+
+        @PostMapping("/auth/logout")
+        @ApiMessage("Logout success")
+        public ResponseEntity<Void> logout() throws IdInvalidException {
+                String email = SecurityUtil.getCurrentUserLogin().isPresent()
+                                ? SecurityUtil.getCurrentUserLogin().get()
+                                : "";
+
+                if (email.equals("")) {
+                        throw new IdInvalidException("Access Token không hợp lệ");
+                }
+
+                // update refresh token = null
+                this.userService.updateUserToken(null, email);
+
+                // delete cookies
+                ResponseCookie deleteSpringCookie = ResponseCookie
+                                .from("refresh_token", null)
+                                .httpOnly(true)
+                                .secure(true)
+                                .path("/")
+                                .maxAge(0)
+                                .build();
+
+                return ResponseEntity.ok()
+                                .header(HttpHeaders.SET_COOKIE, deleteSpringCookie.toString())
+                                .body(null);
         }
 
         @GetMapping("/auth/account")
