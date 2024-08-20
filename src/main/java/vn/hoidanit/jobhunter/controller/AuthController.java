@@ -61,11 +61,11 @@ public class AuthController {
                 ResLoginDTO res = new ResLoginDTO();
                 User currentUserDB = this.userService.handleGetUserByUsername(loginDTO.getUsername());
                 if (currentUserDB != null) {
-                        ResLoginDTO.UserLoginDTO userLoginDTO = new ResLoginDTO.UserLoginDTO(
+                        ResLoginDTO.UserLogin userLogin = new ResLoginDTO.UserLogin(
                                         currentUserDB.getId(),
                                         currentUserDB.getEmail(),
                                         currentUserDB.getName());
-                        res.setUser(userLoginDTO);
+                        res.setUser(userLogin);
                 }
 
                 // create a token
@@ -122,20 +122,23 @@ public class AuthController {
 
         @GetMapping("/auth/account")
         @ApiMessage("Fetch account")
-        public ResponseEntity<ResLoginDTO.UserLoginDTO> getAccount() {
+        public ResponseEntity<ResLoginDTO.UserGetAccount> getAccount() {
                 String email = SecurityUtil.getCurrentUserLogin().isPresent()
                                 ? SecurityUtil.getCurrentUserLogin().get()
                                 : "";
 
                 User currentUserDB = this.userService.handleGetUserByUsername(email);
-                ResLoginDTO.UserLoginDTO userLoginDTO = new ResLoginDTO.UserLoginDTO();
+                ResLoginDTO.UserLogin userLogin = new ResLoginDTO.UserLogin();
+                ResLoginDTO.UserGetAccount userGetAccount = new ResLoginDTO.UserGetAccount();
+
                 if (currentUserDB != null) {
-                        userLoginDTO.setId(currentUserDB.getId());
-                        userLoginDTO.setEmail(currentUserDB.getEmail());
-                        userLoginDTO.setName(currentUserDB.getName());
+                        userLogin.setId(currentUserDB.getId());
+                        userLogin.setEmail(currentUserDB.getEmail());
+                        userLogin.setName(currentUserDB.getName());
+                        userGetAccount.setUser(userLogin);
                 }
 
-                return ResponseEntity.ok().body(userLoginDTO);
+                return ResponseEntity.ok().body(userGetAccount);
         }
 
         @GetMapping("/auth/refresh")
@@ -158,11 +161,11 @@ public class AuthController {
                 ResLoginDTO res = new ResLoginDTO();
                 User currentUserDB = this.userService.handleGetUserByUsername(email);
                 if (currentUserDB != null) {
-                        ResLoginDTO.UserLoginDTO userLoginDTO = new ResLoginDTO.UserLoginDTO(
+                        ResLoginDTO.UserLogin userLogin = new ResLoginDTO.UserLogin(
                                         currentUserDB.getId(),
                                         currentUserDB.getEmail(),
                                         currentUserDB.getName());
-                        res.setUser(userLoginDTO);
+                        res.setUser(userLogin);
                 }
 
                 // create a token
