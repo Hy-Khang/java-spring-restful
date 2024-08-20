@@ -3,6 +3,7 @@ package vn.hoidanit.jobhunter.service;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -12,7 +13,7 @@ import org.springframework.stereotype.Service;
 import vn.hoidanit.jobhunter.domain.User;
 import vn.hoidanit.jobhunter.domain.dto.Meta;
 import vn.hoidanit.jobhunter.domain.dto.ResCreateUserDTO;
-import vn.hoidanit.jobhunter.domain.dto.ResFetchUsersDTO;
+import vn.hoidanit.jobhunter.domain.dto.ResUserDTO;
 import vn.hoidanit.jobhunter.domain.dto.ResUpdateUserDTO;
 import vn.hoidanit.jobhunter.domain.dto.ResultPaginationDTO;
 import vn.hoidanit.jobhunter.repository.UserRepository;
@@ -43,14 +44,27 @@ public class UserService {
 
         rs.setMeta(meta);
 
-        List<User> lUsers = pageUser.getContent();
-        List<ResFetchUsersDTO> convertUsers = new ArrayList<>();
-        for (User user : lUsers) {
-            ResFetchUsersDTO convertUser = this.handleConvertUserToResFetchUsersDTO(user);
-            convertUsers.add(convertUser);
-        }
+        // List<User> lUsers = pageUser.getContent();
+        // List<ResUserDTO> convertUsers = new ArrayList<>();
+        // for (User user : lUsers) {
+        // ResUserDTO convertUser = this.convertToResUserDTO(user);
+        // convertUsers.add(convertUser);
+        // }
 
-        rs.setResult(convertUsers);
+        // remove sensitive data
+        List<ResUserDTO> listUser = pageUser.getContent()
+                .stream().map(item -> new ResUserDTO(
+                        item.getId(),
+                        item.getEmail(),
+                        item.getName(),
+                        item.getAge(),
+                        item.getGender(),
+                        item.getAddress(),
+                        item.getCreatedAt(),
+                        item.getUpdatedAt()))
+                .collect(Collectors.toList());
+
+        rs.setResult(listUser);
 
         return rs;
     }
@@ -77,7 +91,6 @@ public class UserService {
         User existingUser = this.fetchUserById(reqUser.getId());
 
         if (existingUser != null) {
-            existingUser.setEmail(reqUser.getEmail());
             existingUser.setName(reqUser.getName());
             existingUser.setAge(reqUser.getAge());
             existingUser.setGender(reqUser.getGender());
@@ -101,7 +114,7 @@ public class UserService {
         return this.userRepository.existsByEmail(email);
     }
 
-    public ResCreateUserDTO handleConvertUserToResCreateUserDTO(User user) {
+    public ResCreateUserDTO convertToResCreateUserDTO(User user) {
         ResCreateUserDTO res = new ResCreateUserDTO();
 
         res.setId(user.getId());
@@ -115,7 +128,7 @@ public class UserService {
         return res;
     }
 
-    public ResUpdateUserDTO handleConvertUserToResUpdateUserDTO(User user) {
+    public ResUpdateUserDTO convertToResUpdateUserDTO(User user) {
         ResUpdateUserDTO res = new ResUpdateUserDTO();
 
         res.setId(user.getId());
@@ -129,9 +142,8 @@ public class UserService {
         return res;
     }
 
-    public ResFetchUsersDTO handleConvertUserToResFetchUsersDTO(User user) {
-        ResFetchUsersDTO res = new ResFetchUsersDTO();
-
+    public ResUserDTO convertToResUserDTO(User user) {
+        ResUserDTO res = new ResUserDTO();
         res.setId(user.getId());
         res.setEmail(user.getEmail());
         res.setName(user.getName());
@@ -140,7 +152,6 @@ public class UserService {
         res.setAddress(user.getAddress());
         res.setCreatedAt(user.getCreatedAt());
         res.setUpdatedAt(user.getUpdatedAt());
-
         return res;
     }
 

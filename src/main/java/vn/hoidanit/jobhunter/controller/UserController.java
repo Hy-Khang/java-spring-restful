@@ -22,7 +22,7 @@ import jakarta.validation.Valid;
 import vn.hoidanit.jobhunter.domain.User;
 import vn.hoidanit.jobhunter.domain.dto.ResultPaginationDTO;
 import vn.hoidanit.jobhunter.domain.dto.ResCreateUserDTO;
-import vn.hoidanit.jobhunter.domain.dto.ResFetchUsersDTO;
+import vn.hoidanit.jobhunter.domain.dto.ResUserDTO;
 import vn.hoidanit.jobhunter.domain.dto.ResUpdateUserDTO;
 import vn.hoidanit.jobhunter.service.UserService;
 import vn.hoidanit.jobhunter.util.annotation.ApiMessage;
@@ -53,16 +53,14 @@ public class UserController {
 
     @GetMapping("/users/{id}")
     @ApiMessage("Fetch user by id")
-    public ResponseEntity<ResFetchUsersDTO> getAllUser(@PathVariable("id") long id) throws IdInvalidException {
+    public ResponseEntity<ResUserDTO> getAllUser(@PathVariable("id") long id) throws IdInvalidException {
         User existingUser = this.userService.fetchUserById(id);
 
         if (existingUser == null) {
             throw new IdInvalidException("User có Id " + id + " không tồn tại. Vui lòng nhập id khác!");
         }
 
-        User currentUser = this.userService.fetchUserById(id);
-
-        ResFetchUsersDTO res = this.userService.handleConvertUserToResFetchUsersDTO(currentUser);
+        ResUserDTO res = this.userService.convertToResUserDTO(existingUser);
 
         return ResponseEntity.ok(res);
     }
@@ -80,7 +78,7 @@ public class UserController {
         user.setPassword(hashPassword);
         User newUser = this.userService.handleCreateUser(user);
 
-        ResCreateUserDTO res = this.userService.handleConvertUserToResCreateUserDTO(newUser);
+        ResCreateUserDTO res = this.userService.convertToResCreateUserDTO(newUser);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(res);
     }
@@ -88,15 +86,13 @@ public class UserController {
     @PutMapping("/users")
     @ApiMessage("Update a user")
     public ResponseEntity<ResUpdateUserDTO> updateUser(@Valid @RequestBody User user) throws IdInvalidException {
-        User existingUser = this.userService.fetchUserById(user.getId());
+        User existingUser = this.userService.handleUpdateUser(user);
 
         if (existingUser == null) {
             throw new IdInvalidException("User có Id " + user.getId() + " không tồn tại. Vui lòng nhập id khác!");
         }
 
-        existingUser = this.userService.handleUpdateUser(user);
-
-        ResUpdateUserDTO res = this.userService.handleConvertUserToResUpdateUserDTO(existingUser);
+        ResUpdateUserDTO res = this.userService.convertToResUpdateUserDTO(existingUser);
 
         return ResponseEntity.ok(res);
     }
@@ -108,10 +104,6 @@ public class UserController {
 
         if (existingUser == null) {
             throw new IdInvalidException("User có Id " + id + " không tồn tại. Vui lòng nhập id khác!");
-        }
-
-        if (id >= 1500) {
-            throw new IdInvalidException("Id khong lon hon 1500");
         }
 
         this.userService.handleDeleteUser(id);

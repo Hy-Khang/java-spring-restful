@@ -21,7 +21,8 @@ import vn.hoidanit.jobhunter.domain.RestResponse;
 public class GlobalException {
     @ExceptionHandler(value = {
             UsernameNotFoundException.class,
-            BadCredentialsException.class
+            BadCredentialsException.class,
+            IdInvalidException.class
     })
     public ResponseEntity<RestResponse<Object>> handleLoginException(Exception ex) {
         RestResponse<Object> res = new RestResponse<>();
@@ -49,16 +50,17 @@ public class GlobalException {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(res);
     }
 
-    @ExceptionHandler(value = IdInvalidException.class)
-    public ResponseEntity<RestResponse<Object>> handleIdException(IdInvalidException idInvalidException) {
-        RestResponse<Object> res = new RestResponse<>();
+    // @ExceptionHandler(value = IdInvalidException.class)
+    // public ResponseEntity<RestResponse<Object>>
+    // handleIdException(IdInvalidException idInvalidException) {
+    // RestResponse<Object> res = new RestResponse<>();
 
-        res.setStatusCode(HttpStatus.BAD_REQUEST.value());
-        res.setError(idInvalidException.getMessage());
-        res.setMessage("Exception occurs ...");
+    // res.setStatusCode(HttpStatus.BAD_REQUEST.value());
+    // res.setError(idInvalidException.getMessage());
+    // res.setMessage("Exception occurs ...");
 
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(res);
-    }
+    // return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(res);
+    // }
 
     @ExceptionHandler(value = NoResourceFoundException.class)
     public ResponseEntity<RestResponse<Object>> handleIdException(NoResourceFoundException noResourceFoundException) {
@@ -66,7 +68,7 @@ public class GlobalException {
 
         res.setStatusCode(HttpStatus.NOT_FOUND.value());
         res.setError(noResourceFoundException.getMessage());
-        res.setMessage("Exception occurs ...");
+        res.setMessage("404 Not Found. URL may not exist...");
 
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(res);
     }
@@ -76,10 +78,10 @@ public class GlobalException {
             InvalidDataAccessApiUsageException invalidDataAccessApiUsageException) {
         RestResponse<Object> res = new RestResponse<>();
 
-        res.setStatusCode(HttpStatus.NOT_FOUND.value());
+        res.setStatusCode(HttpStatus.BAD_REQUEST.value());
         res.setError(invalidDataAccessApiUsageException.getMessage());
         res.setMessage("Exception occurs ...");
 
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(res);
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(res);
     }
 }
