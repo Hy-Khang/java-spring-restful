@@ -21,4 +21,15 @@ public class ResUserDTO {
     private String address;
     private Instant createdAt;
     private Instant updatedAt;
+    private CompanyUser company;
+
+    @NoArgsConstructor
+    @AllArgsConstructor
+    @Getter
+    @Setter
+    public static class CompanyUser {
+        private long id;
+        private String name;
+    }
+
 }

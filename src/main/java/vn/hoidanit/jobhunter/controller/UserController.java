@@ -1,12 +1,9 @@
 package vn.hoidanit.jobhunter.controller;
 
-import java.util.List;
-
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -33,11 +30,9 @@ import vn.hoidanit.jobhunter.util.error.IdInvalidException;
 public class UserController {
 
     private final UserService userService;
-    private final PasswordEncoder passwordEncoder;
 
-    public UserController(UserService userService, PasswordEncoder passwordEncoder) {
+    public UserController(UserService userService) {
         this.userService = userService;
-        this.passwordEncoder = passwordEncoder;
     }
 
     @GetMapping("/users")
@@ -54,11 +49,14 @@ public class UserController {
     @GetMapping("/users/{id}")
     @ApiMessage("Fetch user by id")
     public ResponseEntity<ResUserDTO> getAllUser(@PathVariable("id") long id) throws IdInvalidException {
-        User existingUser = this.userService.fetchUserById(id);
+        // User existingUser = this.userService.fetchUserById(id);
+        boolean isIdExisted = this.userService.isIdExisted(id);
 
-        if (existingUser == null) {
+        if (!isIdExisted) {
             throw new IdInvalidException("User có Id " + id + " không tồn tại. Vui lòng nhập id khác!");
         }
+
+        User existingUser = this.userService.fetchUserById(id);
 
         ResUserDTO res = this.userService.convertToResUserDTO(existingUser);
 
@@ -74,8 +72,6 @@ public class UserController {
             throw new IdInvalidException("Email " + user.getEmail() + " đã tồn tại. Vui lòng nhập email khác!");
         }
 
-        String hashPassword = passwordEncoder.encode(user.getPassword());
-        user.setPassword(hashPassword);
         User newUser = this.userService.handleCreateUser(user);
 
         ResCreateUserDTO res = this.userService.convertToResCreateUserDTO(newUser);

@@ -1,5 +1,6 @@
 package vn.hoidanit.jobhunter.service;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -7,8 +8,10 @@ import java.util.stream.Collectors;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import vn.hoidanit.jobhunter.domain.Company;
 import vn.hoidanit.jobhunter.domain.User;
 import vn.hoidanit.jobhunter.domain.response.ResCreateUserDTO;
 import vn.hoidanit.jobhunter.domain.response.ResUpdateUserDTO;
@@ -18,10 +21,15 @@ import vn.hoidanit.jobhunter.repository.UserRepository;
 
 @Service
 public class UserService {
-    private final UserRepository userRepository;
 
-    public UserService(UserRepository userRepository) {
+    private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
+    private final CompanyService companyService;
+
+    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder, CompanyService companyService) {
         this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
+        this.companyService = companyService;
     }
 
     // public List<User> fetchAllUsers(Pageable pageable) {
@@ -42,12 +50,12 @@ public class UserService {
 
         rs.setMeta(meta);
 
-        // List<User> lUsers = pageUser.getContent();
-        // List<ResUserDTO> convertUsers = new ArrayList<>();
-        // for (User user : lUsers) {
-        // ResUserDTO convertUser = this.convertToResUserDTO(user);
-        // convertUsers.add(convertUser);
-        // }
+        List<User> lUsers = pageUser.getContent();
+        List<ResUserDTO> convertUsers = new ArrayList<>();
+        for (User user : lUsers) {
+            ResUserDTO convertUser = this.convertToResUserDTO(user);
+            convertUsers.add(convertUser);
+        }
 
         // remove sensitive data
         List<ResUserDTO> listUser = pageUser.getContent()
@@ -59,7 +67,10 @@ public class UserService {
                         item.getGender(),
                         item.getAddress(),
                         item.getCreatedAt(),
-                        item.getUpdatedAt()))
+                        item.getUpdatedAt(),
+                        new ResUserDTO.CompanyUser(
+                                item.getCompany() != null ? item.getCompany().getId() : 0,
+                                item.getCompany() != null ? item.getCompany().getName() : null)))
                 .collect(Collectors.toList());
 
         rs.setResult(listUser);
@@ -69,20 +80,22 @@ public class UserService {
 
     public User fetchUserById(long id) {
         Optional<User> userOptional = this.userRepository.findById(id);
-
         if (userOptional.isPresent()) {
             return userOptional.get();
         }
-
         return null;
     }
 
     public User handleCreateUser(User user) {
-        boolean existingUser = this.userRepository.existsByEmail(user.getEmail());
-        if (!existingUser) {
-            return this.userRepository.save(user);
+        String hashPassword = passwordEncoder.encode(user.getPassword());
+        user.setPassword(hashPassword);
+
+        if (user.getCompany() != null) {
+            Company company = this.companyService.fetchCompanyById(user.getCompany().getId());
+            user.setCompany(company);
         }
-        return null;
+
+        return this.userRepository.save(user);
     }
 
     public User handleUpdateUser(User reqUser) {
@@ -93,6 +106,11 @@ public class UserService {
             existingUser.setAge(reqUser.getAge());
             existingUser.setGender(reqUser.getGender());
             existingUser.setAddress(reqUser.getAddress());
+
+            if (reqUser.getCompany() != null) {
+                Company company = this.companyService.fetchCompanyById(reqUser.getCompany().getId());
+                existingUser.setCompany(company);
+            }
 
             existingUser = this.userRepository.save(existingUser);
         }
@@ -112,8 +130,13 @@ public class UserService {
         return this.userRepository.existsByEmail(email);
     }
 
+    public boolean isIdExisted(long id) {
+        return this.userRepository.existsById(id);
+    }
+
     public ResCreateUserDTO convertToResCreateUserDTO(User user) {
         ResCreateUserDTO res = new ResCreateUserDTO();
+        ResCreateUserDTO.CompanyUser resCompany = new ResCreateUserDTO.CompanyUser();
 
         res.setId(user.getId());
         res.setEmail(user.getEmail());
@@ -122,12 +145,19 @@ public class UserService {
         res.setGender(user.getGender());
         res.setAddress(user.getAddress());
         res.setCreatedAt(user.getCreatedAt());
+
+        if (user.getCompany() != null) {
+            resCompany.setId(user.getCompany().getId());
+            resCompany.setName(user.getCompany().getName());
+            res.setCompany(resCompany);
+        }
 
         return res;
     }
 
     public ResUpdateUserDTO convertToResUpdateUserDTO(User user) {
         ResUpdateUserDTO res = new ResUpdateUserDTO();
+        ResUpdateUserDTO.CompanyUser resCompany = new ResUpdateUserDTO.CompanyUser();
 
         res.setId(user.getId());
         res.setEmail(user.getEmail());
@@ -137,11 +167,19 @@ public class UserService {
         res.setAddress(user.getAddress());
         res.setUpdatedAt(user.getUpdatedAt());
 
+        if (user.getCompany() != null) {
+            resCompany.setId(user.getCompany().getId());
+            resCompany.setName(user.getCompany().getName());
+            res.setCompany(resCompany);
+        }
+
         return res;
     }
 
     public ResUserDTO convertToResUserDTO(User user) {
         ResUserDTO res = new ResUserDTO();
+        ResUserDTO.CompanyUser resCompany = new ResUserDTO.CompanyUser();
+
         res.setId(user.getId());
         res.setEmail(user.getEmail());
         res.setName(user.getName());
@@ -150,6 +188,13 @@ public class UserService {
         res.setAddress(user.getAddress());
         res.setCreatedAt(user.getCreatedAt());
         res.setUpdatedAt(user.getUpdatedAt());
+
+        if (user.getCompany() != null) {
+            resCompany.setId(user.getCompany().getId());
+            resCompany.setName(user.getCompany().getName());
+            res.setCompany(resCompany);
+        }
+
         return res;
     }
 
