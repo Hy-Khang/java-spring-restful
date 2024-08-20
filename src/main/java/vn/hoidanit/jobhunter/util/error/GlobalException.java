@@ -11,6 +11,7 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.validation.BindingResult;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingRequestCookieException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
@@ -22,7 +23,8 @@ public class GlobalException {
     @ExceptionHandler(value = {
             UsernameNotFoundException.class,
             BadCredentialsException.class,
-            IdInvalidException.class
+            IdInvalidException.class,
+            MissingRequestCookieException.class
     })
     public ResponseEntity<RestResponse<Object>> handleLoginException(Exception ex) {
         RestResponse<Object> res = new RestResponse<>();
@@ -49,18 +51,6 @@ public class GlobalException {
 
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(res);
     }
-
-    // @ExceptionHandler(value = IdInvalidException.class)
-    // public ResponseEntity<RestResponse<Object>>
-    // handleIdException(IdInvalidException idInvalidException) {
-    // RestResponse<Object> res = new RestResponse<>();
-
-    // res.setStatusCode(HttpStatus.BAD_REQUEST.value());
-    // res.setError(idInvalidException.getMessage());
-    // res.setMessage("Exception occurs ...");
-
-    // return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(res);
-    // }
 
     @ExceptionHandler(value = NoResourceFoundException.class)
     public ResponseEntity<RestResponse<Object>> handleIdException(NoResourceFoundException noResourceFoundException) {
