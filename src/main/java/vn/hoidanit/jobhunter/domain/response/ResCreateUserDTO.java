@@ -1,18 +1,14 @@
-package vn.hoidanit.jobhunter.domain.dto;
+package vn.hoidanit.jobhunter.domain.response;
 
 import java.time.Instant;
 
-import lombok.AllArgsConstructor;
 import lombok.Getter;
-import lombok.NoArgsConstructor;
 import lombok.Setter;
 import vn.hoidanit.jobhunter.util.constant.GenderEnum;
 
-@NoArgsConstructor
-@AllArgsConstructor
 @Getter
 @Setter
-public class ResUserDTO {
+public class ResCreateUserDTO {
     private long id;
     private String email;
     private String name;
@@ -20,5 +16,4 @@ public class ResUserDTO {
     private GenderEnum gender; // MALE/FEMALE
     private String address;
     private Instant createdAt;
-    private Instant updatedAt;
 }

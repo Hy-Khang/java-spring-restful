@@ -1,4 +1,4 @@
-package vn.hoidanit.jobhunter.domain.dto;
+package vn.hoidanit.jobhunter.domain.response;
 
 import java.time.Instant;
 
@@ -8,12 +8,12 @@ import vn.hoidanit.jobhunter.util.constant.GenderEnum;
 
 @Getter
 @Setter
-public class ResCreateUserDTO {
+public class ResUpdateUserDTO {
     private long id;
     private String email;
     private String name;
     private int age;
     private GenderEnum gender; // MALE/FEMALE
     private String address;
-    private Instant createdAt;
+    private Instant updatedAt;
 }
