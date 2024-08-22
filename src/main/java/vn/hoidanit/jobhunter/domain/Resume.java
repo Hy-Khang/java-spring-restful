@@ -31,6 +31,7 @@ public class Resume {
     @NotBlank(message = "Không được để trống email")
     private String email;
 
+    @NotBlank(message = "Url không được để trống")
     private String url;
 
     @Enumerated(EnumType.STRING)

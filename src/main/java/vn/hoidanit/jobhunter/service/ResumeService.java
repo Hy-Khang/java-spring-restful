@@ -1,0 +1,174 @@
+package vn.hoidanit.jobhunter.service;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.stereotype.Service;
+
+import vn.hoidanit.jobhunter.domain.Job;
+import vn.hoidanit.jobhunter.domain.Resume;
+import vn.hoidanit.jobhunter.domain.User;
+import vn.hoidanit.jobhunter.domain.response.ResultPaginationDTO;
+import vn.hoidanit.jobhunter.domain.response.resume.ResCreateResumeDTO;
+import vn.hoidanit.jobhunter.domain.response.resume.ResResumeDTO;
+import vn.hoidanit.jobhunter.domain.response.resume.ResUpdateResumeDTO;
+import vn.hoidanit.jobhunter.repository.JobRepository;
+import vn.hoidanit.jobhunter.repository.ResumeRepository;
+import vn.hoidanit.jobhunter.repository.UserRepository;
+
+@Service
+public class ResumeService {
+
+    private final ResumeRepository resumeRepository;
+    private final JobRepository jobRepository;
+    private final UserRepository userRepository;
+
+    public ResumeService(ResumeRepository resumeRepository, JobRepository jobRepository,
+            UserRepository userRepository) {
+        this.resumeRepository = resumeRepository;
+        this.jobRepository = jobRepository;
+        this.userRepository = userRepository;
+    }
+
+    public ResultPaginationDTO fetchAllResumes(Specification<Resume> spec, Pageable pageable) {
+        Page<Resume> pageResume = this.resumeRepository.findAll(spec, pageable);
+        ResultPaginationDTO rs = new ResultPaginationDTO();
+        ResultPaginationDTO.Meta meta = new ResultPaginationDTO.Meta();
+
+        meta.setPage(pageable.getPageNumber() + 1);
+        meta.setPageSize(pageable.getPageSize());
+        meta.setPages(pageResume.getTotalPages());
+        meta.setTotal(pageResume.getTotalElements());
+
+        rs.setMeta(meta);
+
+        List<ResResumeDTO> list = pageResume.getContent()
+                .stream().map(item -> this.convertToResResumeDTO(item))
+                .collect(Collectors.toList());
+
+        rs.setResult(list);
+
+        return rs;
+    }
+
+    public Resume fetchResumeById(long id) {
+        Optional<Resume> resumeOptional = this.resumeRepository.findById(id);
+        if (resumeOptional.isPresent()) {
+            return resumeOptional.get();
+        }
+        return null;
+    }
+
+    public Resume handleCreateResume(Resume resume) {
+        // check user (thừa)
+        if (resume.getUser() != null) {
+            Optional<User> userOptional = this.userRepository.findById(resume.getUser().getId());
+            if (userOptional.isPresent()) {
+                resume.setUser(userOptional.get());
+            }
+        }
+
+        if (resume.getJob() != null) {
+            Optional<Job> jobOptional = this.jobRepository.findById(resume.getJob().getId());
+            if (jobOptional.isPresent()) {
+                resume.setJob(jobOptional.get());
+            }
+        }
+
+        return this.resumeRepository.save(resume);
+    }
+
+    public Resume handleUpdateResume(Resume resume) {
+        // save
+        Resume existedResume = this.fetchResumeById(resume.getId());
+        if (existedResume != null) {
+            existedResume.setStatus(resume.getStatus());
+            existedResume = this.resumeRepository.save(existedResume);
+        }
+
+        return existedResume;
+    }
+
+    public void deleteResume(long id) {
+        this.resumeRepository.deleteById(id);
+    }
+
+    public ResCreateResumeDTO convertToResCreateResumeDTO(Resume resume) {
+        ResCreateResumeDTO res = new ResCreateResumeDTO(
+                resume.getId(),
+                resume.getEmail(),
+                resume.getUrl(),
+                resume.getStatus(),
+                resume.getCreatedAt(),
+                resume.getCreatedBy(),
+                new ResCreateResumeDTO.UserResume(
+                        resume.getUser().getId(),
+                        resume.getUser().getName()),
+                new ResCreateResumeDTO.JobResume(
+                        resume.getJob().getId(),
+                        resume.getJob().getName()));
+
+        return res;
+    }
+
+    public ResUpdateResumeDTO convertToResUpdateResumeDTO(Resume resume) {
+        ResUpdateResumeDTO res = new ResUpdateResumeDTO(
+                resume.getId(),
+                resume.getEmail(),
+                resume.getUrl(),
+                resume.getStatus(),
+                resume.getUpdatedAt(),
+                resume.getUpdatedBy(),
+                new ResUpdateResumeDTO.UserResume(
+                        resume.getUser().getId(),
+                        resume.getUser().getName()),
+                new ResUpdateResumeDTO.JobResume(
+                        resume.getJob().getId(),
+                        resume.getJob().getName()));
+        return res;
+    }
+
+    public ResResumeDTO convertToResResumeDTO(Resume resume) {
+        ResResumeDTO res = new ResResumeDTO(
+                resume.getId(),
+                resume.getEmail(),
+                resume.getUrl(),
+                resume.getStatus(),
+                resume.getCreatedAt(),
+                resume.getUpdatedAt(),
+                resume.getCreatedBy(),
+                resume.getUpdatedBy(),
+                new ResResumeDTO.UserResume(
+                        resume.getUser().getId(),
+                        resume.getUser().getName()),
+                new ResResumeDTO.JobResume(
+                        resume.getJob().getId(),
+                        resume.getJob().getName()));
+        return res;
+    }
+
+    public boolean checkResumeExistByUserAndJob(Resume resume) {
+        if (resume.getUser() == null) {
+            return false;
+        }
+        Optional<User> userOptional = this.userRepository.findById(resume.getUser().getId());
+        if (userOptional.isEmpty()) {
+            return false;
+        }
+
+        if (resume.getJob() == null) {
+            return false;
+        }
+        Optional<Job> jobOptional = this.jobRepository.findById(resume.getJob().getId());
+        if (jobOptional.isEmpty()) {
+            return false;
+        }
+
+        return true;
+    }
+
+}
