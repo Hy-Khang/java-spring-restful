@@ -44,18 +44,17 @@ public class UserService {
 
         meta.setPage(pageable.getPageNumber() + 1);
         meta.setPageSize(pageable.getPageSize());
-
         meta.setPages(pageUser.getTotalPages());
         meta.setTotal(pageUser.getTotalElements());
 
         rs.setMeta(meta);
 
-        List<User> lUsers = pageUser.getContent();
-        List<ResUserDTO> convertUsers = new ArrayList<>();
-        for (User user : lUsers) {
-            ResUserDTO convertUser = this.convertToResUserDTO(user);
-            convertUsers.add(convertUser);
-        }
+        // List<User> lUsers = pageUser.getContent();
+        // List<ResUserDTO> convertUsers = new ArrayList<>();
+        // for (User user : lUsers) {
+        // ResUserDTO convertUser = this.convertToResUserDTO(user);
+        // convertUsers.add(convertUser);
+        // }
 
         // remove sensitive data
         List<ResUserDTO> listUser = pageUser.getContent()
