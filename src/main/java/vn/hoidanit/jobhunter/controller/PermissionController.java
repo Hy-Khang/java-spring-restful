@@ -75,20 +75,22 @@ public class PermissionController {
     @ApiMessage("Update a permission")
     public ResponseEntity<Permission> updatePermission(@RequestBody Permission permission)
             throws IdInvalidException {
-        Permission existedPermission = this.permissionService.fetchPermissionById(permission.getId());
-        if (existedPermission == null) {
+        Permission currentPermission = this.permissionService.fetchPermissionById(permission.getId());
+        if (currentPermission == null) {
             throw new IdInvalidException("Permission không tồn tại");
         }
 
         // check exist by module, apiPath and method
         boolean isExist = this.permissionService.checkPermissionExisted(permission);
         if (isExist) {
-            throw new IdInvalidException("Permission đã tồn tại");
+            if (currentPermission.getName().equals(permission.getName())) {
+                throw new IdInvalidException("Permission đã tồn tại");
+            }
         }
 
-        existedPermission = this.permissionService.handleUpdatePermission(permission);
+        currentPermission = this.permissionService.handleUpdatePermission(permission);
 
-        return ResponseEntity.ok(existedPermission);
+        return ResponseEntity.ok(currentPermission);
     }
 
     @DeleteMapping("/permissions/{id}")

@@ -80,21 +80,21 @@ public class RoleController {
     @ApiMessage("Update a role")
     public ResponseEntity<Role> updateRole(@RequestBody Role role)
             throws IdInvalidException {
-        Role existedRole = this.roleService.fetchRoleById(role.getId());
-        if (existedRole == null) {
+        Role currentRole = this.roleService.fetchRoleById(role.getId());
+        if (currentRole == null) {
             throw new IdInvalidException("Role với id " + role.getId() + " không tồn tại");
         }
 
-        if (!existedRole.getName().equalsIgnoreCase(role.getName())) {
+        if (!currentRole.getName().equalsIgnoreCase(role.getName())) {
             boolean isRoleExist = this.roleService.checkRoleExisted(role);
             if (isRoleExist) {
                 throw new IdInvalidException("Role với name " + role.getName() + " đã tồn tại.");
             }
         }
 
-        existedRole = this.roleService.handleUpdateRole(role);
+        currentRole = this.roleService.handleUpdateRole(role);
 
-        return ResponseEntity.ok(existedRole);
+        return ResponseEntity.ok(currentRole);
     }
 
     @DeleteMapping("/roles/{id}")
