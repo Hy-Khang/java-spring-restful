@@ -13,16 +13,18 @@ import vn.hoidanit.jobhunter.util.constant.ResumeStatusEnum;
 @Getter
 @Setter
 public class ResResumeDTO {
-
     private long id;
     private String email;
     private String url;
+
     private ResumeStatusEnum status;
+
     private Instant createdAt;
     private Instant updatedAt;
     private String createdBy;
     private String updatedBy;
 
+    private String companyName;
     private UserResume user;
     private JobResume job;
 

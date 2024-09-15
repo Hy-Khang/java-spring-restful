@@ -142,6 +142,7 @@ public class ResumeService {
                 resume.getUpdatedAt(),
                 resume.getCreatedBy(),
                 resume.getUpdatedBy(),
+                resume.getJob() != null ? resume.getJob().getCompany().getName() : null,
                 new ResResumeDTO.UserResume(
                         resume.getUser().getId(),
                         resume.getUser().getName()),

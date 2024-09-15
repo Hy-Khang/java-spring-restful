@@ -63,10 +63,12 @@ public class JobController {
 
     @PutMapping("/jobs")
     public ResponseEntity<ResUpdateJobDTO> updateJob(@Valid @RequestBody Job job) throws IdInvalidException {
-        Job existedJob = this.jobService.handleUpdateJob(job);
+        Job existedJob = this.jobService.fetchJobById(job.getId());
         if (existedJob == null) {
             throw new IdInvalidException("Job không tồn tại");
         }
+
+        existedJob = this.jobService.handleUpdateJob(job, existedJob);
 
         ResUpdateJobDTO res = this.jobService.convertToResUpdateJobDTO(existedJob);
 

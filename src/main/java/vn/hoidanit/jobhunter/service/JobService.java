@@ -10,22 +10,28 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
+import vn.hoidanit.jobhunter.domain.Company;
 import vn.hoidanit.jobhunter.domain.Job;
 import vn.hoidanit.jobhunter.domain.Skill;
 import vn.hoidanit.jobhunter.domain.response.ResultPaginationDTO;
 import vn.hoidanit.jobhunter.domain.response.job.ResCreateJobDTO;
 import vn.hoidanit.jobhunter.domain.response.job.ResUpdateJobDTO;
+import vn.hoidanit.jobhunter.repository.CompanyRepository;
 import vn.hoidanit.jobhunter.repository.JobRepository;
+import vn.hoidanit.jobhunter.repository.SkillRepository;
 
 @Service
 public class JobService {
 
     private final JobRepository jobRepository;
-    private final SkillService skillService;
+    private final SkillRepository skillRepository;
+    private final CompanyRepository companyRepository;
 
-    public JobService(JobRepository jobRepository, SkillService skillService) {
+    public JobService(JobRepository jobRepository, SkillRepository skillRepository,
+            CompanyRepository companyRepository) {
         this.jobRepository = jobRepository;
-        this.skillService = skillService;
+        this.skillRepository = skillRepository;
+        this.companyRepository = companyRepository;
     }
 
     public ResultPaginationDTO fetchAllJobs(Specification<Job> spec, Pageable pageable) {
@@ -59,38 +65,54 @@ public class JobService {
                     .stream().map(item -> item.getId())
                     .collect(Collectors.toList());
 
-            List<Skill> skills = this.skillService.fetchAllSkillById(reqIds);
+            List<Skill> skills = this.skillRepository.findAllById(reqIds);
             job.setSkills(skills);
+        }
+
+        // check company
+        if (job.getCompany() != null) {
+            Optional<Company> companyOptional = this.companyRepository.findById(job.getCompany().getId());
+            if (companyOptional.isPresent()) {
+                job.setCompany(companyOptional.get());
+            }
         }
 
         return this.jobRepository.save(job);
     }
 
-    public Job handleUpdateJob(Job job) {
+    public Job handleUpdateJob(Job job, Job jobInDB) {
         // check skills
         if (job.getSkills() != null) {
             List<Long> reqIds = job.getSkills()
                     .stream().map(item -> item.getId())
                     .collect(Collectors.toList());
 
-            List<Skill> skills = this.skillService.fetchAllSkillById(reqIds);
-            job.setSkills(skills);
+            List<Skill> skills = this.skillRepository.findAllById(reqIds);
+            jobInDB.setSkills(skills);
+        }
+
+        // check company
+        if (job.getCompany() != null) {
+            Optional<Company> companyOptional = this.companyRepository.findById(job.getCompany().getId());
+            if (companyOptional.isPresent()) {
+                jobInDB.setCompany(companyOptional.get());
+            }
         }
 
         // save
         Job existedJob = this.fetchJobById(job.getId());
         if (existedJob != null) {
-            existedJob.setName(job.getName());
-            existedJob.setLocation(job.getLocation());
-            existedJob.setSalary(job.getSalary());
-            existedJob.setLevel(job.getLevel());
-            existedJob.setDescription(job.getDescription());
-            existedJob.setStartDate(job.getStartDate());
-            existedJob.setEndDate(job.getEndDate());
-            existedJob.setActive(job.isActive());
-            existedJob.setSkills(job.getSkills());
+            jobInDB.setName(job.getName());
+            jobInDB.setLocation(job.getLocation());
+            jobInDB.setSalary(job.getSalary());
+            jobInDB.setLevel(job.getLevel());
+            jobInDB.setDescription(job.getDescription());
+            jobInDB.setStartDate(job.getStartDate());
+            jobInDB.setEndDate(job.getEndDate());
+            jobInDB.setActive(job.isActive());
+            jobInDB.setSkills(job.getSkills());
 
-            existedJob = this.jobRepository.save(existedJob);
+            existedJob = this.jobRepository.save(jobInDB);
         }
 
         return existedJob;

@@ -42,18 +42,21 @@ public class CompanyController {
     }
 
     @GetMapping("/companies/{id}")
+    @ApiMessage("fetch a company")
     public ResponseEntity<Company> fetchCompanyById(@PathVariable("id") long id) {
         Company company = this.companyService.fetchCompanyById(id);
         return ResponseEntity.ok(company);
     }
 
     @PostMapping("/companies")
+    @ApiMessage("create a company")
     public ResponseEntity<Company> createCompany(@Valid @RequestBody Company reqCompany) {
         Company newCompany = this.companyService.handleCreateCompany(reqCompany);
         return ResponseEntity.status(HttpStatus.CREATED).body(newCompany);
     }
 
     @PutMapping("/companies")
+    @ApiMessage("update a company")
     public ResponseEntity<Company> updateCompany(@Valid @RequestBody Company reqCompany) {
         Company updatedCompany = this.companyService.handleUpdateCompany(reqCompany);
         // if (updatedCompany == null) {
@@ -63,6 +66,7 @@ public class CompanyController {
     }
 
     @DeleteMapping("/companies/{id}")
+    @ApiMessage("delete a company")
     public ResponseEntity<Void> deleteCompany(@PathVariable("id") long id) {
         this.companyService.handleDeleteCompany(id);
         return ResponseEntity.ok(null);
