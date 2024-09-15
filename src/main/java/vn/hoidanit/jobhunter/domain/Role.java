@@ -32,7 +32,7 @@ public class Role {
     private long id;
 
     @NotBlank(message = "Không được để trống name")
-    private String apiPath;
+    private String name;
 
     private String description;
     private boolean active;
@@ -48,7 +48,7 @@ public class Role {
     private List<Permission> permissions;
 
     @PrePersist
-    public void handleBeforeCreateUser() {
+    public void handleBeforeCreateRole() {
         this.createdAt = Instant.now();
         this.createdBy = SecurityUtil.getCurrentUserLogin().isPresent() == true
                 ? SecurityUtil.getCurrentUserLogin().get()
@@ -56,7 +56,7 @@ public class Role {
     }
 
     @PreUpdate
-    public void handleBeforeUpdateUser() {
+    public void handleBeforeUpdateRole() {
         this.updatedAt = Instant.now();
         this.updatedBy = SecurityUtil.getCurrentUserLogin().isPresent() == true
                 ? SecurityUtil.getCurrentUserLogin().get()

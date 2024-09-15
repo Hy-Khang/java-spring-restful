@@ -50,7 +50,7 @@ public class Permission {
     private List<Role> roles;
 
     @PrePersist
-    public void handleBeforeCreateUser() {
+    public void handleBeforeCreatePermission() {
         this.createdAt = Instant.now();
         this.createdBy = SecurityUtil.getCurrentUserLogin().isPresent() == true
                 ? SecurityUtil.getCurrentUserLogin().get()
@@ -58,7 +58,7 @@ public class Permission {
     }
 
     @PreUpdate
-    public void handleBeforeUpdateUser() {
+    public void handleBeforeUpdatePermission() {
         this.updatedAt = Instant.now();
         this.updatedBy = SecurityUtil.getCurrentUserLogin().isPresent() == true
                 ? SecurityUtil.getCurrentUserLogin().get()
