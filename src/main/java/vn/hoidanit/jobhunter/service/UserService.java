@@ -11,6 +11,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import vn.hoidanit.jobhunter.domain.Company;
+import vn.hoidanit.jobhunter.domain.Role;
 import vn.hoidanit.jobhunter.domain.User;
 import vn.hoidanit.jobhunter.domain.response.ResCreateUserDTO;
 import vn.hoidanit.jobhunter.domain.response.ResUpdateUserDTO;
@@ -24,11 +25,16 @@ public class UserService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final CompanyService companyService;
+    private final RoleService roleService;
 
-    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder, CompanyService companyService) {
+    public UserService(UserRepository userRepository,
+            PasswordEncoder passwordEncoder,
+            CompanyService companyService,
+            RoleService roleService) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.companyService = companyService;
+        this.roleService = roleService;
     }
 
     // public List<User> fetchAllUsers(Pageable pageable) {
@@ -57,18 +63,7 @@ public class UserService {
 
         // remove sensitive data
         List<ResUserDTO> listUser = pageUser.getContent()
-                .stream().map(item -> new ResUserDTO(
-                        item.getId(),
-                        item.getEmail(),
-                        item.getName(),
-                        item.getAge(),
-                        item.getGender(),
-                        item.getAddress(),
-                        item.getCreatedAt(),
-                        item.getUpdatedAt(),
-                        new ResUserDTO.CompanyUser(
-                                item.getCompany() != null ? item.getCompany().getId() : 0,
-                                item.getCompany() != null ? item.getCompany().getName() : null)))
+                .stream().map(item -> this.convertToResUserDTO(item))
                 .collect(Collectors.toList());
 
         rs.setResult(listUser);
@@ -85,12 +80,20 @@ public class UserService {
     }
 
     public User handleCreateUser(User user) {
+        // hash password
         String hashPassword = passwordEncoder.encode(user.getPassword());
         user.setPassword(hashPassword);
 
+        // check company
         if (user.getCompany() != null) {
             Company company = this.companyService.fetchCompanyById(user.getCompany().getId());
             user.setCompany(company);
+        }
+
+        // check role
+        if (user.getRole() != null) {
+            Role role = this.roleService.fetchRoleById(user.getRole().getId());
+            user.setRole(role);
         }
 
         return this.userRepository.save(user);
@@ -105,9 +108,16 @@ public class UserService {
             existingUser.setGender(reqUser.getGender());
             existingUser.setAddress(reqUser.getAddress());
 
+            // check company
             if (reqUser.getCompany() != null) {
                 Company company = this.companyService.fetchCompanyById(reqUser.getCompany().getId());
                 existingUser.setCompany(company);
+            }
+
+            // check role
+            if (reqUser.getRole() != null) {
+                Role role = this.roleService.fetchRoleById(reqUser.getRole().getId());
+                reqUser.setRole(role);
             }
 
             existingUser = this.userRepository.save(existingUser);
@@ -177,6 +187,7 @@ public class UserService {
     public ResUserDTO convertToResUserDTO(User user) {
         ResUserDTO res = new ResUserDTO();
         ResUserDTO.CompanyUser resCompany = new ResUserDTO.CompanyUser();
+        ResUserDTO.RoleUser resRole = new ResUserDTO.RoleUser();
 
         res.setId(user.getId());
         res.setEmail(user.getEmail());
@@ -191,6 +202,12 @@ public class UserService {
             resCompany.setId(user.getCompany().getId());
             resCompany.setName(user.getCompany().getName());
             res.setCompany(resCompany);
+        }
+
+        if (user.getRole() != null) {
+            resRole.setId(user.getRole().getId());
+            resRole.setName(user.getRole().getName());
+            res.setRole(resRole);
         }
 
         return res;

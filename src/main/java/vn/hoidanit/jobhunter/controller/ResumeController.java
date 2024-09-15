@@ -102,4 +102,14 @@ public class ResumeController {
         this.resumeService.deleteResume(id);
         return ResponseEntity.ok(null);
     }
+
+    @PutMapping("/resumes/by-user")
+    @ApiMessage("Fetch list resumes by user")
+    public ResponseEntity<ResultPaginationDTO> fetchResumeByUSer(Pageable pageable) {
+
+        ResultPaginationDTO resumes = this.resumeService.fetchResumeByUSer(pageable);
+
+        return ResponseEntity.ok(resumes);
+    }
+
 }
