@@ -51,7 +51,7 @@ public class Resume {
     private Job job;
 
     @PrePersist
-    public void handleBeforeCreateUser() {
+    public void handleBeforeCreateResume() {
         this.createdAt = Instant.now();
         this.createdBy = SecurityUtil.getCurrentUserLogin().isPresent() == true
                 ? SecurityUtil.getCurrentUserLogin().get()
@@ -59,7 +59,7 @@ public class Resume {
     }
 
     @PreUpdate
-    public void handleBeforeUpdateUser() {
+    public void handleBeforeUpdateResume() {
         this.updatedAt = Instant.now();
         this.updatedBy = SecurityUtil.getCurrentUserLogin().isPresent() == true
                 ? SecurityUtil.getCurrentUserLogin().get()

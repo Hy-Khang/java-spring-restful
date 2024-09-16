@@ -198,7 +198,7 @@ public class AuthController {
                                 .body(res);
         }
 
-        @GetMapping("/auth/register")
+        @PostMapping("/auth/register")
         @ApiMessage("Register a new user")
         public ResponseEntity<ResCreateUserDTO> createNewUser(@Valid @RequestBody User user) throws IdInvalidException {
                 boolean isEmailExisted = this.userService.isEmailExisted(user.getEmail());

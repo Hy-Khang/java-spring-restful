@@ -103,7 +103,7 @@ public class ResumeController {
         return ResponseEntity.ok(null);
     }
 
-    @PutMapping("/resumes/by-user")
+    @PostMapping("/resumes/by-user")
     @ApiMessage("Fetch list resumes by user")
     public ResponseEntity<ResultPaginationDTO> fetchResumeByUSer(Pageable pageable) {
 

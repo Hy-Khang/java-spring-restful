@@ -205,6 +205,13 @@ public class ResumeService {
 
         rs.setMeta(meta);
 
+        // remove sensitive data
+        List<ResResumeDTO> listResume = pageResume.getContent()
+                .stream().map(item -> this.convertToResResumeDTO(item))
+                .collect(Collectors.toList());
+
+        rs.setResult(listResume);
+
         return rs;
     }
 
