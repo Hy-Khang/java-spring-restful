@@ -4,17 +4,18 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
+import com.turkraft.springfilter.builder.FilterBuilder;
 import com.turkraft.springfilter.converter.FilterSpecification;
 import com.turkraft.springfilter.converter.FilterSpecificationConverter;
 import com.turkraft.springfilter.parser.FilterParser;
 import com.turkraft.springfilter.parser.node.FilterNode;
 
+import vn.hoidanit.jobhunter.domain.Company;
 import vn.hoidanit.jobhunter.domain.Job;
 import vn.hoidanit.jobhunter.domain.Resume;
 import vn.hoidanit.jobhunter.domain.User;
@@ -34,17 +35,19 @@ public class ResumeService {
     private final JobRepository jobRepository;
     private final UserRepository userRepository;
 
-    @Autowired
-    private FilterParser filterParser;
+    private final FilterBuilder filterBuilder;
+    private final FilterSpecificationConverter filterSpecificationConverter;
+    private final FilterParser filterParser;
 
-    @Autowired
-    private FilterSpecificationConverter filterSpecificationConverter;
-
-    public ResumeService(ResumeRepository resumeRepository, JobRepository jobRepository,
-            UserRepository userRepository) {
+    public ResumeService(ResumeRepository resumeRepository, JobRepository jobRepository, UserRepository userRepository,
+            FilterBuilder filterBuilder, FilterSpecificationConverter filterSpecificationConverter,
+            FilterParser filterParser) {
         this.resumeRepository = resumeRepository;
         this.jobRepository = jobRepository;
         this.userRepository = userRepository;
+        this.filterBuilder = filterBuilder;
+        this.filterSpecificationConverter = filterSpecificationConverter;
+        this.filterParser = filterParser;
     }
 
     public ResultPaginationDTO fetchAllResumes(Specification<Resume> spec, Pageable pageable) {
@@ -215,4 +218,30 @@ public class ResumeService {
         return rs;
     }
 
+    public ResultPaginationDTO fetchResumeByCompany(Specification<Resume> spec,
+            Pageable pageable) {
+        List<Long> arrJobIds = null;
+        String email = SecurityUtil.getCurrentUserLogin().isPresent() == true
+                ? SecurityUtil.getCurrentUserLogin().get()
+                : "";
+        User currentUser = this.userRepository.findByEmail(email);
+        if (currentUser != null) {
+            Company userCompany = currentUser.getCompany();
+            if (userCompany != null) {
+                List<Job> companyJobs = userCompany.getJobs();
+                if (companyJobs != null && companyJobs.size() > 0) {
+                    arrJobIds = companyJobs.stream().map(x -> x.getId())
+                            .collect(Collectors.toList());
+                }
+            }
+        }
+
+        Specification<Resume> jobInSpec = filterSpecificationConverter.convert(filterBuilder.field("job")
+                .in(filterBuilder.input(arrJobIds)).get());
+
+        Specification<Resume> finalSpec = jobInSpec.and(spec);
+        ResultPaginationDTO resumes = this.fetchAllResumes(finalSpec, pageable);
+
+        return resumes;
+    }
 }

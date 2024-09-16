@@ -35,17 +35,6 @@ public class ResumeController {
         this.resumeService = resumeService;
     }
 
-    @GetMapping("/resumes")
-    @ApiMessage("Fetch all resumes")
-    public ResponseEntity<ResultPaginationDTO> getAllResumes(
-            @Filter Specification<Resume> spec,
-            Pageable pageable) {
-
-        ResultPaginationDTO resumes = this.resumeService.fetchAllResumes(spec, pageable);
-
-        return ResponseEntity.ok(resumes);
-    }
-
     @GetMapping("/resumes/{id}")
     @ApiMessage("Fetch a resume")
     public ResponseEntity<ResResumeDTO> getResume(@PathVariable("id") long id) throws IdInvalidException {
@@ -101,6 +90,16 @@ public class ResumeController {
         }
         this.resumeService.deleteResume(id);
         return ResponseEntity.ok(null);
+    }
+
+    @GetMapping("/resumes")
+    @ApiMessage("Fetch all resume with paginate")
+    public ResponseEntity<ResultPaginationDTO> fetchAllResumesByCompany(
+            @Filter Specification<Resume> spec,
+            Pageable pageable) {
+        ResultPaginationDTO resumes = this.resumeService.fetchResumeByCompany(spec, pageable);
+
+        return ResponseEntity.ok().body(resumes);
     }
 
     @PostMapping("/resumes/by-user")
