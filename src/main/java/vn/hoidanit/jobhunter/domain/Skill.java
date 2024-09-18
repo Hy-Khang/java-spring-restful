@@ -40,8 +40,12 @@ public class Skill {
     @JsonIgnore
     private List<Job> jobs;
 
+    @ManyToMany(fetch = FetchType.LAZY, mappedBy = "skills")
+    @JsonIgnore
+    private List<Subscriber> subscribers;
+
     @PrePersist
-    public void handleBeforeCreateUser() {
+    public void handleBeforeCreateSkill() {
         this.createdAt = Instant.now();
         this.createdBy = SecurityUtil.getCurrentUserLogin().isPresent() == true
                 ? SecurityUtil.getCurrentUserLogin().get()
@@ -49,7 +53,7 @@ public class Skill {
     }
 
     @PreUpdate
-    public void handleBeforeUpdateUser() {
+    public void handleBeforeUpdateSkill() {
         this.updatedAt = Instant.now();
         this.updatedBy = SecurityUtil.getCurrentUserLogin().isPresent() == true
                 ? SecurityUtil.getCurrentUserLogin().get()
