@@ -98,6 +98,7 @@ public class SkillService {
     public void handleDeleteSkill(long id) {
         Skill existedSkill = this.fetchSkillById(id);
         existedSkill.getJobs().forEach(job -> job.getSkills().remove(existedSkill));
+        existedSkill.getSubscribers().forEach(subscriber -> subscriber.getSkills().remove(existedSkill));
 
         this.skillRepository.delete(existedSkill);
     }

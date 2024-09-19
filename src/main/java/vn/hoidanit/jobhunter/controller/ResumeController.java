@@ -35,19 +35,6 @@ public class ResumeController {
         this.resumeService = resumeService;
     }
 
-    @GetMapping("/resumes/{id}")
-    @ApiMessage("Fetch a resume")
-    public ResponseEntity<ResResumeDTO> getResume(@PathVariable("id") long id) throws IdInvalidException {
-        Resume existedResume = this.resumeService.fetchResumeById(id);
-        if (existedResume == null) {
-            throw new IdInvalidException("Resume không tồn tại");
-        }
-
-        ResResumeDTO res = this.resumeService.convertToResResumeDTO(existedResume);
-
-        return ResponseEntity.ok(res);
-    }
-
     @PostMapping("/resumes")
     @ApiMessage("Create a resume")
     public ResponseEntity<ResCreateResumeDTO> createResume(@Valid @RequestBody Resume resume)
@@ -90,6 +77,19 @@ public class ResumeController {
         }
         this.resumeService.deleteResume(id);
         return ResponseEntity.ok(null);
+    }
+
+    @GetMapping("/resumes/{id}")
+    @ApiMessage("Fetch a resume")
+    public ResponseEntity<ResResumeDTO> getResume(@PathVariable("id") long id) throws IdInvalidException {
+        Resume existedResume = this.resumeService.fetchResumeById(id);
+        if (existedResume == null) {
+            throw new IdInvalidException("Resume không tồn tại");
+        }
+
+        ResResumeDTO res = this.resumeService.convertToResResumeDTO(existedResume);
+
+        return ResponseEntity.ok(res);
     }
 
     @GetMapping("/resumes")
