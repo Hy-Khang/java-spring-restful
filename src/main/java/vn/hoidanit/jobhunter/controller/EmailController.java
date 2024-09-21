@@ -19,7 +19,13 @@ public class EmailController {
     @GetMapping("/email")
     @ApiMessage("Send simple email")
     public String sendSimpleEmail() {
-        this.emailService.sendSimpleEmail();
+        // this.emailService.sendEmailSync("khangnhps35082@fpt.edu.vn",
+        // "test send email", "<h1> <b> Hello </b> </h1>",
+        // false,
+        // true);
+        // ;
+
+        this.emailService.sendEmailFromTemplateSync("khangnhps35082@fpt.edu.vn", "test send email", "job");
         return "ok";
     }
 }
