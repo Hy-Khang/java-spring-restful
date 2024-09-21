@@ -30,8 +30,8 @@ public class GlobalException {
         RestResponse<Object> res = new RestResponse<>();
 
         res.setStatusCode(HttpStatus.BAD_REQUEST.value());
-        res.setError(ex.getMessage());
-        res.setMessage("Exception occurs ...");
+        res.setMessage(ex.getMessage());
+        res.setError("Exception occurs ...");
 
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(res);
     }
@@ -57,8 +57,8 @@ public class GlobalException {
         RestResponse<Object> res = new RestResponse<>();
 
         res.setStatusCode(HttpStatus.NOT_FOUND.value());
-        res.setError(noResourceFoundException.getMessage());
-        res.setMessage("404 Not Found. URL may not exist...");
+        res.setMessage(noResourceFoundException.getMessage());
+        res.setError("404 Not Found. URL may not exist...");
 
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(res);
     }
@@ -69,8 +69,8 @@ public class GlobalException {
         RestResponse<Object> res = new RestResponse<>();
 
         res.setStatusCode(HttpStatus.BAD_REQUEST.value());
-        res.setError(invalidDataAccessApiUsageException.getMessage());
-        res.setMessage("Exception occurs ...");
+        res.setMessage(invalidDataAccessApiUsageException.getMessage());
+        res.setError("Exception occurs ...");
 
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(res);
     }
@@ -82,8 +82,8 @@ public class GlobalException {
         RestResponse<Object> res = new RestResponse<>();
 
         res.setStatusCode(HttpStatus.BAD_REQUEST.value());
-        res.setError(ex.getMessage());
-        res.setMessage("Exception upload file.");
+        res.setMessage(ex.getMessage());
+        res.setError("Exception upload file.");
 
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(res);
     }
@@ -95,8 +95,8 @@ public class GlobalException {
         RestResponse<Object> res = new RestResponse<>();
 
         res.setStatusCode(HttpStatus.FORBIDDEN.value());
-        res.setError(ex.getMessage());
-        res.setMessage("Forbidden.");
+        res.setMessage(ex.getMessage());
+        res.setError("Forbidden.");
 
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(res);
     }

@@ -131,6 +131,10 @@ public class SubscriberService {
         return res;
     }
 
+    public Subscriber findByEmail(String email) {
+        return this.subscriberRepository.findByEmail(email);
+    }
+
     // @Scheduled(cron = "*/10 * * * * *")
     // public void testCron() {
     // System.out.println("TEST CRON");
