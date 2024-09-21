@@ -131,9 +131,9 @@ public class SubscriberService {
         return res;
     }
 
-    @Scheduled(fixedRate = 5000)
-    public void testCron() {
-        System.out.println("TEST CRON");
-    }
+    // @Scheduled(cron = "*/10 * * * * *")
+    // public void testCron() {
+    // System.out.println("TEST CRON");
+    // }
 
 }
