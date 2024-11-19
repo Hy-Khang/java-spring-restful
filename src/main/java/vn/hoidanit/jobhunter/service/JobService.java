@@ -10,15 +10,21 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
+import com.turkraft.springfilter.builder.FilterBuilder;
+import com.turkraft.springfilter.converter.FilterSpecificationConverter;
+
 import vn.hoidanit.jobhunter.domain.Company;
 import vn.hoidanit.jobhunter.domain.Job;
 import vn.hoidanit.jobhunter.domain.Skill;
+import vn.hoidanit.jobhunter.domain.User;
 import vn.hoidanit.jobhunter.domain.response.ResultPaginationDTO;
 import vn.hoidanit.jobhunter.domain.response.job.ResCreateJobDTO;
 import vn.hoidanit.jobhunter.domain.response.job.ResUpdateJobDTO;
 import vn.hoidanit.jobhunter.repository.CompanyRepository;
 import vn.hoidanit.jobhunter.repository.JobRepository;
 import vn.hoidanit.jobhunter.repository.SkillRepository;
+import vn.hoidanit.jobhunter.repository.UserRepository;
+import vn.hoidanit.jobhunter.util.SecurityUtil;
 
 @Service
 public class JobService {
@@ -26,12 +32,19 @@ public class JobService {
     private final JobRepository jobRepository;
     private final SkillRepository skillRepository;
     private final CompanyRepository companyRepository;
+    private final UserRepository userRepository;
+    private final FilterBuilder filterBuilder;
+    private final FilterSpecificationConverter filterSpecificationConverter;
 
-    public JobService(JobRepository jobRepository, SkillRepository skillRepository,
-            CompanyRepository companyRepository) {
+    public JobService(JobRepository jobRepository, SkillRepository skillRepository, CompanyRepository companyRepository,
+            UserRepository userRepository, FilterBuilder filterBuilder,
+            FilterSpecificationConverter filterSpecificationConverter) {
         this.jobRepository = jobRepository;
         this.skillRepository = skillRepository;
         this.companyRepository = companyRepository;
+        this.userRepository = userRepository;
+        this.filterBuilder = filterBuilder;
+        this.filterSpecificationConverter = filterSpecificationConverter;
     }
 
     public ResultPaginationDTO fetchAllJobs(Specification<Job> spec, Pageable pageable) {
@@ -48,6 +61,44 @@ public class JobService {
         rs.setResult(pageJob.getContent());
 
         return rs;
+    }
+
+    public ResultPaginationDTO fetchJobsByUserCompany(
+            Specification<Job> spec,
+            Pageable pageable) {
+        Long companyId = null;
+        String email = SecurityUtil.getCurrentUserLogin().isPresent() == true
+                ? SecurityUtil.getCurrentUserLogin().get()
+                : "";
+        User currentUser = this.userRepository.findByEmail(email);
+        if (currentUser != null) {
+            Company userCompany = currentUser.getCompany();
+            if (userCompany != null) {
+                companyId = userCompany.getId();
+            }
+        }
+
+        Specification<Job> companyInSpec = filterSpecificationConverter.convert(filterBuilder.field("company")
+                .in(filterBuilder.input(companyId)).get());
+
+        Specification<Job> finalSpec = companyInSpec.and(spec);
+        ResultPaginationDTO jobs = this.fetchAllJobs(finalSpec, pageable);
+
+        return jobs;
+    }
+
+    public ResultPaginationDTO fetchJobsByCompanyId(
+            Long id,
+            Specification<Job> spec,
+            Pageable pageable) {
+
+        Specification<Job> companyInSpec = filterSpecificationConverter.convert(filterBuilder.field("company")
+                .in(filterBuilder.input(id)).get());
+
+        Specification<Job> finalSpec = companyInSpec.and(spec);
+        ResultPaginationDTO jobs = this.fetchAllJobs(finalSpec, pageable);
+
+        return jobs;
     }
 
     public Job fetchJobById(long id) {

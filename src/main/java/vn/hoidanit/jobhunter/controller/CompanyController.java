@@ -72,4 +72,14 @@ public class CompanyController {
         return ResponseEntity.ok(null);
     }
 
+    @GetMapping("/companies/by-user")
+    @ApiMessage("fetch all companies")
+    public ResponseEntity<ResultPaginationDTO> fetchAllCompaniesByUser(
+            @Filter Specification<Company> spec,
+            Pageable pageable) {
+
+        ResultPaginationDTO companies = this.companyService.fetchCompanyByUser(spec, pageable);
+        return ResponseEntity.ok(companies);
+    }
+
 }

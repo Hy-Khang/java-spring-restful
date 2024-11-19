@@ -2,27 +2,39 @@ package vn.hoidanit.jobhunter.service;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
+import com.turkraft.springfilter.builder.FilterBuilder;
+import com.turkraft.springfilter.converter.FilterSpecificationConverter;
+
 import vn.hoidanit.jobhunter.domain.Company;
+import vn.hoidanit.jobhunter.domain.Job;
+import vn.hoidanit.jobhunter.domain.Resume;
 import vn.hoidanit.jobhunter.domain.User;
 import vn.hoidanit.jobhunter.domain.response.ResultPaginationDTO;
 import vn.hoidanit.jobhunter.repository.CompanyRepository;
 import vn.hoidanit.jobhunter.repository.UserRepository;
+import vn.hoidanit.jobhunter.util.SecurityUtil;
 
 @Service
 public class CompanyService {
 
     private final CompanyRepository companyRepository;
     private final UserRepository userRepository;
+    private final FilterBuilder filterBuilder;
+    private final FilterSpecificationConverter filterSpecificationConverter;
 
-    public CompanyService(CompanyRepository companyRepository, UserRepository userRepository) {
+    public CompanyService(CompanyRepository companyRepository, UserRepository userRepository,
+            FilterBuilder filterBuilder, FilterSpecificationConverter filterSpecificationConverter) {
         this.companyRepository = companyRepository;
         this.userRepository = userRepository;
+        this.filterBuilder = filterBuilder;
+        this.filterSpecificationConverter = filterSpecificationConverter;
     }
 
     public List<Company> fetchAllCompanies() {
@@ -86,6 +98,27 @@ public class CompanyService {
 
     public boolean isCompanyExisted(long id) {
         return this.companyRepository.existsById(id);
+    }
+
+    public ResultPaginationDTO fetchCompanyByUser(
+            Specification<Company> spec,
+            Pageable pageable) {
+        Long userId = null;
+        String email = SecurityUtil.getCurrentUserLogin().isPresent() == true
+                ? SecurityUtil.getCurrentUserLogin().get()
+                : "";
+        User currentUser = this.userRepository.findByEmail(email);
+        if (currentUser != null) {
+            userId = currentUser.getId();
+        }
+
+        Specification<Company> userInSpec = filterSpecificationConverter.convert(filterBuilder.field("users")
+                .in(filterBuilder.input(userId)).get());
+
+        Specification<Company> finalSpec = userInSpec.and(spec);
+        ResultPaginationDTO companies = this.fetchAllCompanies(finalSpec, pageable);
+
+        return companies;
     }
 
 }

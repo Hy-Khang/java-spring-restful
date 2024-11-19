@@ -94,6 +94,16 @@ public class ResumeController {
 
     @GetMapping("/resumes")
     @ApiMessage("Fetch all resume with paginate")
+    public ResponseEntity<ResultPaginationDTO> fetchAllResumes(
+            @Filter Specification<Resume> spec,
+            Pageable pageable) {
+        ResultPaginationDTO resumes = this.resumeService.fetchAllResumes(spec, pageable);
+
+        return ResponseEntity.ok().body(resumes);
+    }
+
+    @GetMapping("/resumes/by-user-company")
+    @ApiMessage("Fetch all resume with paginate")
     public ResponseEntity<ResultPaginationDTO> fetchAllResumesByCompany(
             @Filter Specification<Resume> spec,
             Pageable pageable) {

@@ -218,7 +218,8 @@ public class ResumeService {
         return rs;
     }
 
-    public ResultPaginationDTO fetchResumeByCompany(Specification<Resume> spec,
+    public ResultPaginationDTO fetchResumeByCompany(
+            Specification<Resume> spec,
             Pageable pageable) {
         List<Long> arrJobIds = null;
         String email = SecurityUtil.getCurrentUserLogin().isPresent() == true

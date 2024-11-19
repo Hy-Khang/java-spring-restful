@@ -12,4 +12,6 @@ import vn.hoidanit.jobhunter.domain.Skill;
 @Repository
 public interface JobRepository extends JpaRepository<Job, Long>, JpaSpecificationExecutor<Job> {
     List<Job> findBySkillsIn(List<Skill> skills);
+
+    List<Job> findByCompanyId(Long companyId);
 }

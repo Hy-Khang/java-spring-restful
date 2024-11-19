@@ -37,7 +37,6 @@ public class JobController {
     public ResponseEntity<ResultPaginationDTO> getAllJobs(
             @Filter Specification<Job> spec,
             Pageable pageable) {
-
         ResultPaginationDTO jobs = this.jobService.fetchAllJobs(spec, pageable);
 
         return ResponseEntity.ok(jobs);
@@ -76,7 +75,7 @@ public class JobController {
     }
 
     @DeleteMapping("/jobs/{id}")
-    public ResponseEntity<Void> deleteHelloWorld(@PathVariable("id") long id) throws IdInvalidException {
+    public ResponseEntity<Void> deleteJob(@PathVariable("id") long id) throws IdInvalidException {
         Job existedJob = this.jobService.fetchJobById(id);
         if (existedJob == null) {
             throw new IdInvalidException("Job không tồn tại");
@@ -84,4 +83,29 @@ public class JobController {
         this.jobService.deleteJob(id);
         return ResponseEntity.ok(null);
     }
+
+    @GetMapping("/jobs/by-user-company")
+    public ResponseEntity<ResultPaginationDTO> getAllJobsByCompany(
+            @Filter Specification<Job> spec,
+            Pageable pageable) {
+
+        ResultPaginationDTO jobs = this.jobService.fetchJobsByUserCompany(spec, pageable);
+
+        return ResponseEntity.ok(jobs);
+    }
+
+    @GetMapping("/jobs/by-company/{id}")
+    public ResponseEntity<ResultPaginationDTO> getJobsByCompanyId(
+            @Filter Specification<Job> spec,
+            Pageable pageable,
+            @PathVariable("id") long id) throws IdInvalidException {
+        ResultPaginationDTO listJob = this.jobService.fetchJobsByCompanyId(id, spec, pageable);
+
+        if (listJob == null) {
+            throw new IdInvalidException("Job không tồn tại");
+        }
+
+        return ResponseEntity.ok(listJob);
+    }
+
 }
