@@ -35,7 +35,7 @@ public class SkillController {
     }
 
     @GetMapping("/skills")
-    public ResponseEntity<ResultPaginationDTO> getAllSkill(
+    public ResponseEntity<ResultPaginationDTO> fetchAllSkill(
             @Filter Specification<Skill> spec,
             Pageable pageable) {
 

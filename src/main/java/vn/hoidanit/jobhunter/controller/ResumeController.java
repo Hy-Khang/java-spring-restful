@@ -70,7 +70,7 @@ public class ResumeController {
 
     @DeleteMapping("/resumes/{id}")
     @ApiMessage("Delete a resume")
-    public ResponseEntity<Void> deleteHelloWorld(@PathVariable("id") long id) throws IdInvalidException {
+    public ResponseEntity<Void> deleteResume(@PathVariable("id") long id) throws IdInvalidException {
         Resume existedResume = this.resumeService.fetchResumeById(id);
         if (existedResume == null) {
             throw new IdInvalidException("Resume không tồn tại");
@@ -81,7 +81,7 @@ public class ResumeController {
 
     @GetMapping("/resumes/{id}")
     @ApiMessage("Fetch a resume")
-    public ResponseEntity<ResResumeDTO> getResume(@PathVariable("id") long id) throws IdInvalidException {
+    public ResponseEntity<ResResumeDTO> getResumeById(@PathVariable("id") long id) throws IdInvalidException {
         Resume existedResume = this.resumeService.fetchResumeById(id);
         if (existedResume == null) {
             throw new IdInvalidException("Resume không tồn tại");

@@ -95,7 +95,7 @@ public class PermissionController {
 
     @DeleteMapping("/permissions/{id}")
     @ApiMessage("Delete a permission")
-    public ResponseEntity<Void> deleteHelloWorld(@PathVariable("id") long id) throws IdInvalidException {
+    public ResponseEntity<Void> deletePermission(@PathVariable("id") long id) throws IdInvalidException {
         Permission existedPermission = this.permissionService.fetchPermissionById(id);
         if (existedPermission == null) {
             throw new IdInvalidException("Permission không tồn tại");

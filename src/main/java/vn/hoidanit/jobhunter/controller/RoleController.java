@@ -39,7 +39,7 @@ public class RoleController {
 
     @GetMapping("/roles")
     @ApiMessage("Fetch all roles")
-    public ResponseEntity<ResultPaginationDTO> getAllRoles(
+    public ResponseEntity<ResultPaginationDTO> fetchAllRoles(
             @Filter Specification<Role> spec,
             Pageable pageable) {
 
@@ -50,7 +50,7 @@ public class RoleController {
 
     @GetMapping("/roles/{id}")
     @ApiMessage("Fetch a role")
-    public ResponseEntity<Role> getRole(@PathVariable("id") long id) throws IdInvalidException {
+    public ResponseEntity<Role> fetchRole(@PathVariable("id") long id) throws IdInvalidException {
         Role existedRole = this.roleService.fetchRoleById(id);
         if (existedRole == null) {
             throw new IdInvalidException("Role không tồn tại");
@@ -99,7 +99,7 @@ public class RoleController {
 
     @DeleteMapping("/roles/{id}")
     @ApiMessage("Delete a role")
-    public ResponseEntity<Void> deleteHelloWorld(@PathVariable("id") long id) throws IdInvalidException {
+    public ResponseEntity<Void> deleteRole(@PathVariable("id") long id) throws IdInvalidException {
         Role existedRole = this.roleService.fetchRoleById(id);
         if (existedRole == null) {
             throw new IdInvalidException("Role không tồn tại");

@@ -37,7 +37,7 @@ public class UserController {
 
     @GetMapping("/users")
     @ApiMessage("Fetch all users")
-    public ResponseEntity<ResultPaginationDTO> getAllUser(
+    public ResponseEntity<ResultPaginationDTO> fetchAllUsers(
             @Filter Specification<User> spec,
             Pageable pageable) {
 
@@ -48,7 +48,7 @@ public class UserController {
 
     @GetMapping("/users/{id}")
     @ApiMessage("Fetch user by id")
-    public ResponseEntity<ResUserDTO> getAllUser(@PathVariable("id") long id) throws IdInvalidException {
+    public ResponseEntity<ResUserDTO> fetchUser(@PathVariable("id") long id) throws IdInvalidException {
         // User existingUser = this.userService.fetchUserById(id);
         boolean isIdExisted = this.userService.isIdExisted(id);
 

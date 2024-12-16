@@ -1,15 +1,21 @@
 package vn.hoidanit.jobhunter.controller;
 
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.turkraft.springfilter.boot.Filter;
+
 import jakarta.validation.Valid;
 import vn.hoidanit.jobhunter.domain.Subscriber;
+import vn.hoidanit.jobhunter.domain.response.ResultPaginationDTO;
 import vn.hoidanit.jobhunter.service.SubscriberService;
 import vn.hoidanit.jobhunter.util.SecurityUtil;
 import vn.hoidanit.jobhunter.util.annotation.ApiMessage;
@@ -22,6 +28,15 @@ public class SubscriberController {
 
     public SubscriberController(SubscriberService subscriberService) {
         this.subscriberService = subscriberService;
+    }
+
+    @GetMapping("/subscribers")
+    public ResponseEntity<ResultPaginationDTO> getSubscribersByUser(
+            @Filter Specification<Subscriber> spec,
+            Pageable pageable) {
+        ResultPaginationDTO subscribers = this.subscriberService.fetchAllSubscribers(spec, pageable);
+
+        return ResponseEntity.ok(subscribers);
     }
 
     @PostMapping("/subscribers")
@@ -52,9 +67,9 @@ public class SubscriberController {
         return ResponseEntity.ok(subsDB);
     }
 
-    @PutMapping("/subscribers/skills")
+    @PostMapping("/subscribers/skills")
     @ApiMessage("Get subscribers's skill")
-    public ResponseEntity<Subscriber> getSubscriberSkill() throws IdInvalidException {
+    public ResponseEntity<Subscriber> fetchSubscriberSkill() throws IdInvalidException {
         String email = SecurityUtil.getCurrentUserLogin().isPresent() == true
                 ? SecurityUtil.getCurrentUserLogin().get()
                 : "";

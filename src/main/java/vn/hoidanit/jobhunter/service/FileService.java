@@ -72,6 +72,9 @@ public class FileService {
         Path path = Paths.get(uri);
 
         File file = new File(path.toString());
+        if (!file.exists() || file.isDirectory()) {
+            throw new FileNotFoundException("File not found: " + path.toString());
+        }
         return new InputStreamResource(new FileInputStream(file));
     }
 

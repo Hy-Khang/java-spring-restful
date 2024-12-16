@@ -34,7 +34,7 @@ public class JobController {
     }
 
     @GetMapping("/jobs")
-    public ResponseEntity<ResultPaginationDTO> getAllJobs(
+    public ResponseEntity<ResultPaginationDTO> fetchAllJobs(
             @Filter Specification<Job> spec,
             Pageable pageable) {
         ResultPaginationDTO jobs = this.jobService.fetchAllJobs(spec, pageable);
@@ -43,7 +43,7 @@ public class JobController {
     }
 
     @GetMapping("/jobs/{id}")
-    public ResponseEntity<Job> getJob(@PathVariable("id") long id) throws IdInvalidException {
+    public ResponseEntity<Job> fetchJob(@PathVariable("id") long id) throws IdInvalidException {
         Job existedJob = this.jobService.fetchJobById(id);
         if (existedJob == null) {
             throw new IdInvalidException("Job không tồn tại");
@@ -85,7 +85,7 @@ public class JobController {
     }
 
     @GetMapping("/jobs/by-user-company")
-    public ResponseEntity<ResultPaginationDTO> getAllJobsByCompany(
+    public ResponseEntity<ResultPaginationDTO> fetchAllJobsByUserCompany(
             @Filter Specification<Job> spec,
             Pageable pageable) {
 
@@ -95,7 +95,7 @@ public class JobController {
     }
 
     @GetMapping("/jobs/by-company/{id}")
-    public ResponseEntity<ResultPaginationDTO> getJobsByCompanyId(
+    public ResponseEntity<ResultPaginationDTO> fetchJobsByCompanyId(
             @Filter Specification<Job> spec,
             Pageable pageable,
             @PathVariable("id") long id) throws IdInvalidException {

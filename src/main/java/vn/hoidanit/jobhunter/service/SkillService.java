@@ -90,10 +90,10 @@ public class SkillService {
         return res;
     }
 
-    public List<Skill> fetchAllSkillById(List<Long> ids) {
-        List<Skill> skills = this.skillRepository.findAllById(ids);
-        return skills;
-    }
+    // public List<Skill> fetchSkillsById(List<Long> ids) {
+    // List<Skill> skills = this.skillRepository.findAllById(ids);
+    // return skills;
+    // }
 
     public void handleDeleteSkill(long id) {
         Skill existedSkill = this.fetchSkillById(id);

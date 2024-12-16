@@ -2,7 +2,6 @@ package vn.hoidanit.jobhunter.service;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -13,8 +12,6 @@ import com.turkraft.springfilter.builder.FilterBuilder;
 import com.turkraft.springfilter.converter.FilterSpecificationConverter;
 
 import vn.hoidanit.jobhunter.domain.Company;
-import vn.hoidanit.jobhunter.domain.Job;
-import vn.hoidanit.jobhunter.domain.Resume;
 import vn.hoidanit.jobhunter.domain.User;
 import vn.hoidanit.jobhunter.domain.response.ResultPaginationDTO;
 import vn.hoidanit.jobhunter.repository.CompanyRepository;
@@ -29,8 +26,11 @@ public class CompanyService {
     private final FilterBuilder filterBuilder;
     private final FilterSpecificationConverter filterSpecificationConverter;
 
-    public CompanyService(CompanyRepository companyRepository, UserRepository userRepository,
-            FilterBuilder filterBuilder, FilterSpecificationConverter filterSpecificationConverter) {
+    public CompanyService(
+            CompanyRepository companyRepository,
+            UserRepository userRepository,
+            FilterBuilder filterBuilder,
+            FilterSpecificationConverter filterSpecificationConverter) {
         this.companyRepository = companyRepository;
         this.userRepository = userRepository;
         this.filterBuilder = filterBuilder;

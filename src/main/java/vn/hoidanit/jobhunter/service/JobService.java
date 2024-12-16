@@ -63,44 +63,6 @@ public class JobService {
         return rs;
     }
 
-    public ResultPaginationDTO fetchJobsByUserCompany(
-            Specification<Job> spec,
-            Pageable pageable) {
-        Long companyId = null;
-        String email = SecurityUtil.getCurrentUserLogin().isPresent() == true
-                ? SecurityUtil.getCurrentUserLogin().get()
-                : "";
-        User currentUser = this.userRepository.findByEmail(email);
-        if (currentUser != null) {
-            Company userCompany = currentUser.getCompany();
-            if (userCompany != null) {
-                companyId = userCompany.getId();
-            }
-        }
-
-        Specification<Job> companyInSpec = filterSpecificationConverter.convert(filterBuilder.field("company")
-                .in(filterBuilder.input(companyId)).get());
-
-        Specification<Job> finalSpec = companyInSpec.and(spec);
-        ResultPaginationDTO jobs = this.fetchAllJobs(finalSpec, pageable);
-
-        return jobs;
-    }
-
-    public ResultPaginationDTO fetchJobsByCompanyId(
-            Long id,
-            Specification<Job> spec,
-            Pageable pageable) {
-
-        Specification<Job> companyInSpec = filterSpecificationConverter.convert(filterBuilder.field("company")
-                .in(filterBuilder.input(id)).get());
-
-        Specification<Job> finalSpec = companyInSpec.and(spec);
-        ResultPaginationDTO jobs = this.fetchAllJobs(finalSpec, pageable);
-
-        return jobs;
-    }
-
     public Job fetchJobById(long id) {
         Optional<Job> jobOptional = this.jobRepository.findById(id);
         if (jobOptional.isPresent()) {
@@ -232,5 +194,43 @@ public class JobService {
     // res.setUpdatedAt(job.getUpdatedAt());
     // return res;
     // }
+
+    public ResultPaginationDTO fetchJobsByUserCompany(
+            Specification<Job> spec,
+            Pageable pageable) {
+        Long companyId = null;
+        String email = SecurityUtil.getCurrentUserLogin().isPresent() == true
+                ? SecurityUtil.getCurrentUserLogin().get()
+                : "";
+        User currentUser = this.userRepository.findByEmail(email);
+        if (currentUser != null) {
+            Company userCompany = currentUser.getCompany();
+            if (userCompany != null) {
+                companyId = userCompany.getId();
+            }
+        }
+
+        Specification<Job> companyInSpec = filterSpecificationConverter.convert(filterBuilder.field("company")
+                .in(filterBuilder.input(companyId)).get());
+
+        Specification<Job> finalSpec = companyInSpec.and(spec);
+        ResultPaginationDTO jobs = this.fetchAllJobs(finalSpec, pageable);
+
+        return jobs;
+    }
+
+    public ResultPaginationDTO fetchJobsByCompanyId(
+            Long id,
+            Specification<Job> spec,
+            Pageable pageable) {
+
+        Specification<Job> companyInSpec = filterSpecificationConverter.convert(filterBuilder.field("company")
+                .in(filterBuilder.input(id)).get());
+
+        Specification<Job> finalSpec = companyInSpec.and(spec);
+        ResultPaginationDTO jobs = this.fetchAllJobs(finalSpec, pageable);
+
+        return jobs;
+    }
 
 }
