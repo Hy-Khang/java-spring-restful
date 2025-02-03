@@ -18,6 +18,7 @@ import vn.hoidanit.jobhunter.domain.response.email.ResEmailJob;
 import vn.hoidanit.jobhunter.repository.JobRepository;
 import vn.hoidanit.jobhunter.repository.SkillRepository;
 import vn.hoidanit.jobhunter.repository.SubscriberRepository;
+import vn.hoidanit.jobhunter.util.StringUtils;
 
 @Service
 public class SubscriberService {
@@ -25,6 +26,7 @@ public class SubscriberService {
     private final SubscriberRepository subscriberRepository;
     private final SkillRepository skillRepository;
     private final JobRepository jobRepository;
+
     private final EmailService emailService;
 
     public SubscriberService(SubscriberRepository subscriberRepository, SkillRepository skillRepository,
@@ -121,9 +123,13 @@ public class SubscriberService {
 
     public ResEmailJob convertJobToSendEmail(Job job) {
         ResEmailJob res = new ResEmailJob();
+        String slugNameJob = StringUtils.convertSlug(job.getName());
+        res.setId(job.getId());
         res.setName(job.getName());
+        res.setSlugName(slugNameJob);
         res.setSalary(job.getSalary());
-        res.setCompany(new ResEmailJob.CompanyEmail(job.getCompany().getName()));
+        res.setCompany(
+                new ResEmailJob.CompanyEmail(job.getCompany().getName()));
         List<Skill> skills = job.getSkills();
         List<ResEmailJob.SkillEmail> s = skills.stream().map(skill -> new ResEmailJob.SkillEmail(skill.getName()))
                 .collect(Collectors.toList());
@@ -135,7 +141,7 @@ public class SubscriberService {
         return this.subscriberRepository.findByEmail(email);
     }
 
-    // @Scheduled(cron = "*/10 * * * * *")
+    // @Scheduled(cron = "0 0/1 * * * ?")
     // public void testCron() {
     // System.out.println("TEST CRON");
     // }

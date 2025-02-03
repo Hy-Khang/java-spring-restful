@@ -10,6 +10,9 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import com.turkraft.springfilter.builder.FilterBuilder;
+import com.turkraft.springfilter.converter.FilterSpecificationConverter;
+
 import vn.hoidanit.jobhunter.domain.Company;
 import vn.hoidanit.jobhunter.domain.Role;
 import vn.hoidanit.jobhunter.domain.User;
@@ -18,6 +21,7 @@ import vn.hoidanit.jobhunter.domain.response.ResUpdateUserDTO;
 import vn.hoidanit.jobhunter.domain.response.ResUserDTO;
 import vn.hoidanit.jobhunter.domain.response.ResultPaginationDTO;
 import vn.hoidanit.jobhunter.repository.UserRepository;
+import vn.hoidanit.jobhunter.util.SecurityUtil;
 
 @Service
 public class UserService {
@@ -27,14 +31,18 @@ public class UserService {
     private final CompanyService companyService;
     private final RoleService roleService;
 
-    public UserService(UserRepository userRepository,
-            PasswordEncoder passwordEncoder,
-            CompanyService companyService,
-            RoleService roleService) {
+    private final FilterBuilder filterBuilder;
+    private final FilterSpecificationConverter filterSpecificationConverter;
+
+    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder, CompanyService companyService,
+            RoleService roleService, FilterBuilder filterBuilder,
+            FilterSpecificationConverter filterSpecificationConverter) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.companyService = companyService;
         this.roleService = roleService;
+        this.filterBuilder = filterBuilder;
+        this.filterSpecificationConverter = filterSpecificationConverter;
     }
 
     // public List<User> fetchAllUsers(Pageable pageable) {
@@ -223,5 +231,29 @@ public class UserService {
 
     public User getUserByRefreshTokenAndEmail(String token, String email) {
         return this.userRepository.findByRefreshTokenAndEmail(token, email);
+    }
+
+    public ResultPaginationDTO fetchUsersByCompany(
+            Specification<User> spec,
+            Pageable pageable) {
+        Long companyId = null;
+        String email = SecurityUtil.getCurrentUserLogin().isPresent() == true
+                ? SecurityUtil.getCurrentUserLogin().get()
+                : "";
+        User currentUser = this.userRepository.findByEmail(email);
+        if (currentUser != null) {
+            Company userCompany = currentUser.getCompany();
+            if (userCompany != null) {
+                companyId = userCompany.getId();
+            }
+        }
+
+        Specification<User> companyInSpec = filterSpecificationConverter.convert(filterBuilder.field("company")
+                .in(filterBuilder.input(companyId)).get());
+
+        Specification<User> finalSpec = companyInSpec.and(spec);
+        ResultPaginationDTO users = this.fetchAllUsers(finalSpec, pageable);
+
+        return users;
     }
 }

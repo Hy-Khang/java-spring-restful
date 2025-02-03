@@ -41,7 +41,9 @@ public class CompanyService {
         return this.companyRepository.findAll();
     }
 
-    public ResultPaginationDTO fetchAllCompanies(Specification<Company> spec, Pageable pageable) {
+    public ResultPaginationDTO fetchAllCompanies(
+            Specification<Company> spec,
+            Pageable pageable) {
         Page<Company> pageCompany = this.companyRepository.findAll(spec, pageable);
         ResultPaginationDTO rs = new ResultPaginationDTO();
         ResultPaginationDTO.Meta meta = new ResultPaginationDTO.Meta();

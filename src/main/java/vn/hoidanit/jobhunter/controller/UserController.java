@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.turkraft.springfilter.boot.Filter;
 
 import jakarta.validation.Valid;
+import vn.hoidanit.jobhunter.domain.Job;
 import vn.hoidanit.jobhunter.domain.User;
 import vn.hoidanit.jobhunter.domain.response.ResCreateUserDTO;
 import vn.hoidanit.jobhunter.domain.response.ResUpdateUserDTO;
@@ -106,4 +107,13 @@ public class UserController {
         return ResponseEntity.ok(null);
     }
 
+    @GetMapping("/users/by-company")
+    public ResponseEntity<ResultPaginationDTO> fetchAllJobsByUserCompany(
+            @Filter Specification<User> spec,
+            Pageable pageable) {
+
+        ResultPaginationDTO users = this.userService.fetchUsersByCompany(spec, pageable);
+
+        return ResponseEntity.ok(users);
+    }
 }

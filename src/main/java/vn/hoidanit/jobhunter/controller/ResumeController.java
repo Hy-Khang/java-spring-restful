@@ -17,6 +17,7 @@ import com.turkraft.springfilter.boot.Filter;
 
 import jakarta.validation.Valid;
 import vn.hoidanit.jobhunter.domain.Resume;
+import vn.hoidanit.jobhunter.domain.request.ReqSendEmailResume;
 import vn.hoidanit.jobhunter.domain.response.ResultPaginationDTO;
 import vn.hoidanit.jobhunter.domain.response.resume.ResCreateResumeDTO;
 import vn.hoidanit.jobhunter.domain.response.resume.ResResumeDTO;
@@ -121,4 +122,11 @@ public class ResumeController {
         return ResponseEntity.ok(resumes);
     }
 
+    @PostMapping("/resumes/send-email")
+    @ApiMessage("Send resume email")
+    public String sendResumeEmail(
+            @RequestBody ReqSendEmailResume request) {
+        this.resumeService.sendResumeEmail(request.getId(), request.getTimeEmail());
+        return "ok";
+    }
 }

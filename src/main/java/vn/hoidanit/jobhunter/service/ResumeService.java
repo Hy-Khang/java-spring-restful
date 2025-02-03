@@ -18,8 +18,10 @@ import com.turkraft.springfilter.parser.node.FilterNode;
 import vn.hoidanit.jobhunter.domain.Company;
 import vn.hoidanit.jobhunter.domain.Job;
 import vn.hoidanit.jobhunter.domain.Resume;
+import vn.hoidanit.jobhunter.domain.Skill;
 import vn.hoidanit.jobhunter.domain.User;
 import vn.hoidanit.jobhunter.domain.response.ResultPaginationDTO;
+import vn.hoidanit.jobhunter.domain.response.email.ResEmailJob;
 import vn.hoidanit.jobhunter.domain.response.resume.ResCreateResumeDTO;
 import vn.hoidanit.jobhunter.domain.response.resume.ResResumeDTO;
 import vn.hoidanit.jobhunter.domain.response.resume.ResUpdateResumeDTO;
@@ -27,6 +29,7 @@ import vn.hoidanit.jobhunter.repository.JobRepository;
 import vn.hoidanit.jobhunter.repository.ResumeRepository;
 import vn.hoidanit.jobhunter.repository.UserRepository;
 import vn.hoidanit.jobhunter.util.SecurityUtil;
+import vn.hoidanit.jobhunter.util.StringUtils;
 
 @Service
 public class ResumeService {
@@ -35,16 +38,19 @@ public class ResumeService {
     private final JobRepository jobRepository;
     private final UserRepository userRepository;
 
+    private final EmailService emailService;
+
     private final FilterBuilder filterBuilder;
     private final FilterSpecificationConverter filterSpecificationConverter;
     private final FilterParser filterParser;
 
     public ResumeService(ResumeRepository resumeRepository, JobRepository jobRepository, UserRepository userRepository,
-            FilterBuilder filterBuilder, FilterSpecificationConverter filterSpecificationConverter,
-            FilterParser filterParser) {
+            EmailService emailService, FilterBuilder filterBuilder,
+            FilterSpecificationConverter filterSpecificationConverter, FilterParser filterParser) {
         this.resumeRepository = resumeRepository;
         this.jobRepository = jobRepository;
         this.userRepository = userRepository;
+        this.emailService = emailService;
         this.filterBuilder = filterBuilder;
         this.filterSpecificationConverter = filterSpecificationConverter;
         this.filterParser = filterParser;
@@ -244,5 +250,40 @@ public class ResumeService {
         ResultPaginationDTO resumes = this.fetchAllResumes(finalSpec, pageable);
 
         return resumes;
+    }
+
+    public void sendResumeEmail(Long id, ResEmailJob.TimeEmail timeEmail) {
+        Resume resume = fetchResumeById(id);
+        if (resume != null) {
+            Job job = resume.getJob();
+            if (job != null) {
+                ResEmailJob jobEmail = this.convertJobToSendEmail(resume.getJob());
+                jobEmail.setTimeEmail(timeEmail);
+                this.emailService.sendEmailFromTemplateSync(
+                        resume.getEmail(),
+                        "Cơ hội việc làm hot đang chờ đón bạn, khám phá ngay",
+                        "resume",
+                        resume.getUser().getName(),
+                        jobEmail);
+            }
+        }
+    }
+
+    public ResEmailJob convertJobToSendEmail(Job job) {
+        ResEmailJob res = new ResEmailJob();
+        String slugNameJob = StringUtils.convertSlug(job.getName());
+        res.setId(job.getId());
+        res.setName(job.getName());
+        res.setSlugName(slugNameJob);
+        res.setSalary(job.getSalary());
+        res.setLocation(job.getLocation());
+        res.setCompany(
+                new ResEmailJob.CompanyEmail(job.getCompany().getName()));
+        List<Skill> skills = job.getSkills();
+        List<ResEmailJob.SkillEmail> s = skills.stream().map(skill -> new ResEmailJob.SkillEmail(skill.getName()))
+                .collect(Collectors.toList());
+        res.setSkills(s);
+
+        return res;
     }
 }

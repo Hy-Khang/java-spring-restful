@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <title>Jobhunter</title>
+    <meta charset="UTF-8">
+</head>
+
+
+<body
+    style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';">
+    <table style="max-width: 80rem; min-height: 60vh; padding: 2rem; margin: 0 auto; background-color: #f5f5f5;">
+        <tr>
+            <td align="center">
+                <table style="background-color: white; border-radius: 5px; padding: 20px;">
+                    <tr>
+                        <td>
+                            <div style="text-align: left; font-size: 20px;">Job hunter</div>
+                        </td>
+                        <td>
+                            <div style="text-align: right; font-size: 20px;">Ít nhưng mà chất</div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="2" style="margin: 15px 0; border-top: 1px solid rgba(5, 5, 5, 0.06);"></td>
+                    </tr>
+                    <tr>
+                        <td colspan="2">
+                            <div style="text-align: left;">
+                                <div style="font-size: 16px;">Hi <span th:text="${name}"></span>,</div>
+                                <div style="font-size: 16px;">
+                                    Congratulation
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="2" style="margin: 15px 0; border-top: 1px dashed rgba(5, 5, 5, 0.06);"></td>
+                    </tr>
+                    <tr>
+                        <td colspan="2">
+                            <table>
+                                <tr th:each="jobEmail : ${jobs}">
+                                    <td>
+                                        <div style="font-size: 16px;">
+                                            <span>Xin chúc mừng bạn, CV của bạn đã nhận được sự quan tâm của công ty
+                                                chúng tôi. Chúng tôi rất mong được gặp bạn trực tiếp để phóng vấn.
+                                                Xin vui lòng liên lạc lại với chúng tôi thông qua sđt này 09xx xxx xxx
+                                                để trao đổi thêm thong tin với nhau. Hoặc gặp chúng tôi vào lúc khoảng
+                                                <span th:text="${jobEmail.timeEmail.hour}"></span> từ ngày
+                                                <span
+                                                    th:text="${#dates.format(jobEmail.timeEmail.dateStart, 'dd')}"></span>
+                                                <span>- </span>
+                                                <span
+                                                    th:text="${#dates.format(jobEmail.timeEmail.dateEnd, 'dd/MM/yyyy')}"></span>
+                                                tại <span th:text="${jobEmail.location}"></span> để trực tiếp tiến hành
+                                                phỏng vấn.
+                                            </span>
+                                        </div>
+                                        <div style="font-size: 16px; margin-top: 15px;">
+                                            <a th:href="@{'http://localhost:3000/job/' + ${jobEmail.slugName} + '?id=' + ${jobEmail.id}}"
+                                                target="_blank" style="text-decoration: none;"
+                                                th:text="${jobEmail.name}"></a>
+                                        </div>
+                                        <div style="font-size: 14px;" th:text="${jobEmail.company.name}"></div>
+                                        <div style="font-size: 14px;">
+                                            <span
+                                                th:text="${#numbers.formatDecimal(jobEmail.salary, 0, 'COMMA', 0, 'POINT')}">
+                                            </span>
+                                            đ
+                                        </div>
+                                        <div style="margin-top: 5px;">
+                                            <span
+                                                style="font-size: 14px; background: #e8e8e8; padding: 3px; margin-right: 5px;  border-radius: 3px;"
+                                                th:each="skill : ${jobEmail.skills}" th:text="${skill.name}">PHP</span>
+
+                                        </div>
+                                        <div style="margin: 15px 0; border-top: 1px dashed rgba(5, 5, 5, 0.06);"></div>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="2" style="text-align: center;">
+                            <a href="http://localhost:3000/" target="_blank"
+                                style="display: inline-block; width: 100%; height: 40px; line-height: 40px; cursor: pointer; border-radius: 5px; background-color: #ea1e30; color: white; border: none; outline: none; text-decoration: none; font-size: 16px;">
+                                Xem thêm job tại JobHuner
+                            </a>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="2">
+                            <div style="padding-top: 20px; text-align: left; font-size: 16px;">Cheers,</div>
+                            <div style="text-align: left; font-size: 16px;">Admin.</div>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+</body>
+
+</html>

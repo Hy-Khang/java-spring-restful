@@ -1,10 +1,14 @@
 package vn.hoidanit.jobhunter.controller;
 
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import vn.hoidanit.jobhunter.domain.response.email.ResEmailJob.TimeEmail;
 import vn.hoidanit.jobhunter.service.EmailService;
+import vn.hoidanit.jobhunter.service.ResumeService;
 import vn.hoidanit.jobhunter.service.SubscriberService;
 import vn.hoidanit.jobhunter.util.annotation.ApiMessage;
 
@@ -13,10 +17,13 @@ import vn.hoidanit.jobhunter.util.annotation.ApiMessage;
 public class EmailController {
     private final EmailService emailService;
     private final SubscriberService subscriberService;
+    private final ResumeService resumeService;
 
-    public EmailController(EmailService emailService, SubscriberService subscriberService) {
+    public EmailController(EmailService emailService, SubscriberService subscriberService,
+            ResumeService resumeService) {
         this.emailService = emailService;
         this.subscriberService = subscriberService;
+        this.resumeService = resumeService;
     }
 
     // @GetMapping("/email")
@@ -32,10 +39,12 @@ public class EmailController {
     // return "ok";
     // }
 
+    @Scheduled(cron = "0 0/1 * * * ?")
     @GetMapping("/email")
-    @ApiMessage("Send simple email")
+    @ApiMessage("Send subscriber email")
     public String sendSubscriberEmail() {
         this.subscriberService.sendSubscribersEmailJobs();
         return "ok";
     }
+
 }
